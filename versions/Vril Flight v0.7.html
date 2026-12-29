@@ -1,0 +1,908 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vril Flight v0.7 — Beyond the North Wind</title>
+<meta name="claude:search" content="A one-button cave flying game in the style of the helicopter game and Flappy Bird. Hold to climb and let go to drop, steering a glowing vril saucer through a narrowing, rune-carved passage in a polar ice wall under the aurora. Hyperborean style with Elder Futhark runes.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Noto+Sans+Runic&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;background:#0d1b2a;overflow:hidden;font-family:Cinzel,serif}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer;user-select:none}
+</style><style>
+#s{box-sizing:border-box;text-align:center;gap:12px}#s h2{margin:0;color:#ffe6a1;font-size:clamp(22px,4vw,34px)}#s p{max-width:560px;margin:4px 0;line-height:1.55;font-family:Georgia,serif;font-size:17px}#s button{min-height:40px}#s .rune-grid{display:grid;grid-template-columns:repeat(3,minmax(80px,130px));gap:8px}#s .rune-key{display:flex;flex-direction:column;gap:4px;align-items:center;padding:10px}#s .rune-key span{font:30px "Noto Sans Runic",serif}#s .slots{font:38px "Noto Sans Runic",serif;letter-spacing:12px;color:#ffe59a;min-height:50px}#s .detail{color:#b8dbe3;font-size:14px}#s .gate-icon{font-size:60px;color:#e6c778;text-shadow:0 0 22px #76e9d4}#p{z-index:1}#d{box-sizing:border-box}#d p{font-family:Georgia,serif;line-height:1.4}#m{z-index:2}#notice{position:fixed;left:8%;right:8%;bottom:56px;text-align:center;color:#e7f9ed;font:16px Georgia,serif;text-shadow:0 2px 5px #000;pointer-events:none}#notice small{display:block;color:#ffe59a;margin-top:4px;font:12px Cinzel,serif}#notice[hidden]{display:none}button:focus-visible{outline:2px solid #8ffbe0;outline-offset:3px}
+</style><style>
+:root{--gold:#e6c778;--ice:#a8dfe4;--deep:#081425}
+#s{background:radial-gradient(ellipse at 50% 35%,#172d43f7,#050b19fb 72%);padding:24px;gap:14px;overscroll-behavior:contain;justify-content:safe center;overflow-y:auto}
+#s h2{font:700 clamp(24px,4vw,40px) Cinzel,Georgia,serif;letter-spacing:.04em;color:#f0dfac;text-shadow:0 0 20px #c7b67244}
+#s p{max-width:600px;font-size:16px;color:#dce9e9}#s button{background:#14283b;border-color:#567b8c;border-radius:4px;letter-spacing:.03em}
+#s button:hover:not(:disabled){background:#244559;border-color:#e6c778}#s .detail{font-size:13px;color:#a5c5c9}
+#s .primary{background:#e6c778;color:#132539;border-color:#f5e6b7;font-weight:bold}
+#s .panel{width:min(560px,100%);padding:14px;border:1px solid #355a70;background:#0a1727aa;box-sizing:border-box}
+#s .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+#s .petcard{display:grid;grid-template-columns:90px 1fr;gap:14px;text-align:left;align-items:center;width:min(540px,100%);padding:14px;background:#102536;border:1px solid #3e6475;box-sizing:border-box}
+#s .petcard svg{width:90px}#s .petcard p{font-size:14px}#s input,#s select{box-sizing:border-box;background:#091827;color:#e3e8ee;border:1px solid #54748b;padding:8px;border-radius:3px;max-width:180px}
+#s .crystal-row{display:flex;gap:12px;justify-content:center;align-items:end;width:min(420px,100%)}#s .crystal-key{background:#0a1d30;border:1px solid #355a70;padding:12px 6px;flex:1;min-width:50px;display:flex;flex-direction:column;align-items:center;gap:5px}#s .crystal-key svg{width:100%;max-width:70px;height:96px;filter:drop-shadow(0 0 5px var(--c))}#s .crystal-key.lit{background:#375368;box-shadow:0 0 24px var(--c);border-color:var(--c)}#s .crystal-key.lit svg{filter:drop-shadow(0 0 12px var(--c));transform:translateY(-5px)}
+#d{background:linear-gradient(110deg,#102f40f5,#101b36f5);border-color:#80a6b4;max-width:680px;padding:16px;box-shadow:0 0 40px #030a15aa}
+#d svg{width:104px}#d b{color:#e8c77e;letter-spacing:.06em}#d p{font-size:17px;margin:8px 0;white-space:normal}#d button{margin-right:6px}
+#notice{bottom:70px;font:18px Georgia,serif;max-width:610px;margin:auto;background:#0a182bd9;border-top:1px solid #6b9ca7;padding:12px 18px;box-shadow:0 4px 20px #0003}#notice small{font:13px Georgia,serif;color:#e9ce8a;line-height:1.4}
+#menuBtn{position:fixed;left:12px;top:48px;z-index:2}#abilityBtn{position:fixed;right:12px;bottom:16px;z-index:2;background:#153a40;color:#b5f4ea;border-color:#87d3cb}#abilityBtn[hidden],#menuBtn[hidden]{display:none}
+#p{gap:7px;background:linear-gradient(transparent,#071220e8);padding:28px 12px 18px!important}#p button{min-height:42px;border-color:#7097a8}#p button:first-child{background:#e6c778;color:#152130}
+#s a{color:#97dbe3}#s .source{font-size:13px;color:#a7c4cf}#s .source a{overflow-wrap:anywhere}
+@media(max-width:560px){#s{padding:16px}#d svg{width:66px}#d{gap:9px}#d p{font-size:15px}#notice{bottom:62px;padding:9px 12px;font-size:15px}#notice small{font-size:12px}#s .petcard{grid-template-columns:64px 1fr}#s .petcard svg{width:64px}#s .crystal-row{gap:5px}#s .crystal-key svg{height:70px}}
+</style><style>
+#s{gap:10px}#s .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:min(560px,100%)}#s .actions button{flex:1;min-width:130px}#s .actions .primary{flex:2}#s .quiet{border:none;color:#9cc4d2;background:transparent;font-size:12px;text-decoration:underline}
+#s .primary{width:min(360px,100%);font-size:15px;min-height:48px}#s .actions .primary{width:auto}
+#s .statline{font:13px Georgia,serif;color:#bbd6df;font-variant-numeric:tabular-nums}
+#s .origin{width:min(640px,100%);border:1px solid #456676;background:#0b1f2d;padding:18px;box-sizing:border-box;text-align:left;border-radius:6px}
+#s .origin h3{color:#e6c778;margin:0 0 10px}#s .origin p{font-size:16px;margin:8px 0}#s .blueprint{font:13px monospace;color:#a5e7e4;letter-spacing:.04em;white-space:pre-wrap}
+#s .plate{display:block;width:min(280px,70vw);aspect-ratio:1;border:4px solid #9caa99;border-radius:50%;background:#17282d;box-shadow:0 0 24px #a3b59133}
+#controls{position:fixed;bottom:12px;right:10px;display:flex;flex-wrap:wrap;gap:7px;max-width:65%;justify-content:end;z-index:2}#controls button{min-height:42px;touch-action:none;background:#091c2fdc;border:1px solid #6297ab;font-size:12px;letter-spacing:.04em}#controls button[hidden]{display:none}#controls button:active{background:#427b8b}#abilityBtn{position:static!important}#p{padding-bottom:24px!important}#notice{bottom:68px;max-width:530px;pointer-events:none}#d{max-width:740px}#d .next{float:right}
+@media(max-width:540px){#s .origin{padding:12px}#controls{max-width:75%}#controls button{font-size:11px;padding:6px 9px}#s .actions button{min-width:95px}#s h2{font-size:25px}}
+</style><style>
+#controls{left:50%;right:auto;transform:translateX(-50%);bottom:9px;max-width:calc(100% - 16px);width:max-content;flex-wrap:nowrap;gap:5px;justify-content:center;padding:5px;background:#061624d9;border:1px solid #416777;border-radius:9px;box-shadow:0 4px 22px #0007}
+#controls:has(button:not([hidden])){display:flex}#controls:not(:has(button:not([hidden]))){display:none}#controls button{font:700 12px Georgia,serif;min-width:72px;min-height:38px;padding:6px 10px;white-space:nowrap;border-radius:4px}#controls button:disabled{opacity:.42}#controls button.active{background:#315a64;color:#fff}#notice{bottom:76px}#s .upgrade-grid{display:grid;grid-template-columns:repeat(3,minmax(85px,1fr));gap:9px;width:min(580px,100%)}#s .upgrade-tile{display:flex;flex-direction:column;align-items:center;gap:5px;padding:13px 5px;font:13px Georgia,serif;min-width:0}#s .upgrade-tile .power-icon{font:32px Georgia,serif;color:var(--power);text-shadow:0 0 14px var(--power)}#s .upgrade-tile small{color:#b9d2d7}
+#s .route-map{width:min(730px,95vw);max-height:55vh;display:block;border:1px solid #496d76;background:#071925;border-radius:8px;overflow:hidden}#s .route-map svg{display:block;width:100%;height:auto;max-height:55vh}#s .route-path{stroke-dasharray:900;stroke-dashoffset:900;animation:trace-route 2.7s ease-out forwards}@keyframes trace-route{to{stroke-dashoffset:0}}#s .origin-art svg{width:100%;max-height:235px}#s .origin-art{overflow:hidden;border:1px solid #365561}#s .origin{max-width:700px}#s .origin .spoken{color:#efd8a5;font-style:italic;border-left:2px solid #a58e5b;padding-left:12px}#s .chapter-emblem{font-size:53px;text-shadow:0 0 25px #9acbdc;color:#e6c778}
+@media(max-width:520px){#controls button{min-width:0;font-size:10px;padding:5px 6px}#controls{gap:3px}#s .upgrade-grid{grid-template-columns:repeat(2,minmax(85px,1fr))}}
+</style></head><body><canvas id="c" tabindex="0" aria-label="Vril Flight. Hold space, mouse or touch to climb."></canvas>
+<div id="p" style="position:fixed;left:0;right:0;bottom:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;color:#fff3cf"></div>
+<div id="notice" hidden></div><div id="s" hidden role="dialog" aria-modal="true"></div><div id="d" hidden></div>
+<style>#s{position:fixed;inset:0;z-index:3;background:#070b22f2;color:#fff3cf;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:16px;overflow:auto}#d{position:fixed;z-index:2;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:600px;margin:auto;background:#0b1030f2;border:1px solid #e6c778;border-radius:10px;padding:14px;color:#fff3cf;display:flex;gap:14px;align-items:center}#d svg{width:96px;flex:none}#s[hidden],#d[hidden]{display:none}</style>
+<button id="menuBtn" hidden>☰ Menu</button><div id="controls"><button id="thrustBtn" hidden>↑ Z · THRUST</button><button id="fireBtn" hidden>↯ X · FIRE</button><button id="fieldBtn" hidden>◇ C · FIELD</button><button id="timeBtn" hidden>◷ V · TIME</button><button id="abilityBtn" hidden>✦ B · ALLY</button></div><button id="m" style="position:fixed;right:12px;top:calc(48px + env(safe-area-inset-top,0px))">Sound on</button>
+<style>button{font:700 13px Cinzel,serif;color:#fff3cf;background:#0b1030cc;border:1px solid #e6c778;border-radius:6px;padding:8px 12px;cursor:pointer}button:disabled{opacity:.55;cursor:default}#p[hidden]{display:none!important}#p b{width:100%;text-align:center}</style>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d');
+let W,H,s,held=false,state='ready',y,v,d,walls,rocks,orbs,fx,motes,tapes,ac,out,note=0,P={v:0,l:[0,0,0,0]},stage=0,got=0,boss=null,best=0,over=0,last=0;
+const SAVE_KEY='vrilFlight07', BEST_KEY='vrilFlight07Best';
+try{best=+localStorage.getItem(BEST_KEY)||0}catch(e){}
+function size(){const r=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*r;c.height=H*r;g.setTransform(r,0,0,r,0,0);s=H/600}
+addEventListener('resize',size);size();
+let gateOpen=false,iceCheckpoint=0,secretThisRun=false,ending=false,noticeUntil=0,checkpointThisRun=0,resonanceDone=false,petCooldown=0,petBoost=0,surge=0,arrivalAt=0,afterDialogue=null,seenTutorial=new Set(),pausedFrom='paused';
+let puzzleEpoch=0,echoPulse=0,prologue=false,hull=3,fireHeld=false,fireCooldown=0,fieldTime=0,fieldCooldown=0,timeCooldown=0,petDash=0,enemyTimer=0,combatClock=0,shots=[],enemyShots=[],enemies=[],sparks=[],bossDone=false,checkpointLocal=0,seenWaystone=false,puzzleKey=null,capLeft=0,captionPlaying=false,oldStage=0;
+const PROLOGUE_LEN=6500, TRAIN_LEN=5200;
+const TRANSIT_LEN=8400;
+let transit=false,training=false,abilityFX=[],intercepts=0,chapterChime='',mapEpoch=0;
+const arcade=()=>!prologue&&stage===6;
+const flightMeters=()=>Math.floor((d+(transit?TRAIN_LEN:training?0:prologue?TRAIN_LEN+TRANSIT_LEN:TRAIN_LEN+TRANSIT_LEN+PROLOGUE_LEN))/40);
+const bossModes=[
+ ['intercept','node','intercept'],['node','node','node'],['evade','node','evade'],
+ ['node','evade','node'],['intercept','evade','intercept'],['node','intercept','node'],
+ ['evade','evade','node'],['node','intercept','node'],['node','evade','intercept']
+];
+const modeNames={intercept:'INTERCEPT THE GOLD MISSILE',node:'STRIKE THE EXPOSED SEAL',evade:'REACH THE BLUE SAFE LANE'};
+
+const CRAFTS={lamp:{name:'Lamp',desc:'Balanced prototype · single laser',color:'#e6c778',hp:3,shot:1,rate:.23},lunar:{name:'Lunar Skiff',desc:'Agile twin-beam scout',color:'#a9dcf5',hp:3,shot:2,rate:.20},bell:{name:'Bell of Echoes',desc:'Heavy hull · three resonant beams',color:'#c8b6ed',hp:4,shot:3,rate:.26},merkaba:{name:'Merkaba',desc:'Four integrity · five-way star volley',color:'#ffe8a1',hp:4,shot:5,rate:.18}};
+const craft=()=>CRAFTS[P.craft]||CRAFTS.lamp;
+const bossProfiles=[
+ ['The Border Hunter','Patrol interceptor',18,'#ef8c79',1.6,'aimed'],
+ ['The Ice Sentinel','Glacial ward',20,'#bde4f3',1.5,'spread'],
+ ['The White Stag','Blizzard guardian',28,'#e1f5ff',1.3,'spread'],
+ ['The Serpent of the Garden','Root-bound guardian',35,'#c0e378',1.2,'sweep'],
+ ['The Warden','The Archon’s watchman',43,'#f4a8ed',1.08,'aimed'],
+ ['The Hollow Bell','Resonant engine',52,'#ead58c',1.05,'ring'],
+ ['The Drowned Colossus','Keeper of Mu',59,'#efad82',.95,'spread'],
+ ['The Atlantean Array','Machine consciousness',68,'#81dbe8',.86,'sweep'],
+ ['The Archon','Final threshold',86,'#b5a1ff',.72,'ring']
+];
+const zoneLengths=[24000,10000,11000,11200,11800,11800,12400,13000];
+const BOSS_MARGIN=1200;
+const zoneLocal=()=>prologue?d:d-zoneStart(stage);
+const activeIds=()=>Array.isArray(P.equippedList)?P.equippedList.filter(id=>P.pets?.[id]).slice(0,P.petSlots||1):(P.equipped?[P.equipped]:[]);
+const hasPet=id=>activeIds().includes(id);
+const getPet=id=>P.pets?.[id];
+const levelOf=id=>getPet(id)?.level||1;
+const traitOf=id=>levelOf(id)>=3?getPet(id)?.trait:'';
+
+function reset(){transit=false;training=false;abilityFX=[];intercepts=0;prologue=false;fireHeld=false;fireCooldown=0;fieldTime=0;fieldCooldown=0;timeCooldown=0;petDash=0;enemyTimer=0;combatClock=0;shots=[];enemyShots=[];enemies=[];sparks=[];bossDone=false;checkpointLocal=0;seenWaystone=false;puzzleKey=null;capLeft=0;captionPlaying=false;hull=3;puzzleEpoch++;echoPulse=0;resonanceDone=false;petCooldown=0;petBoost=0;surge=0;seenTutorial=new Set();afterDialogue=null;gateOpen=false;iceCheckpoint=0;checkpointThisRun=0;secretThisRun=false;ending=false;y=300;v=0;d=0;walls=[];rocks=[];orbs=[];motes=[];tapes=[];fx={shield:0,guard:0,slow:0,small:0,tone:0};stage=0;got=0;boss=null}
+reset();
+const STEP=20;
+// World-space distance d is measured at the craft. Camera offset is visual only.
+const ICE_END=24000, GATE=22800, SONG=11800, DEN=999999, SHELF={x:17700,y:245,w:530,h:22};
+const CHECKPOINTS=[5200,11000,15400,21100];
+const zoneStart=z=>zoneLengths.slice(0,z).reduce((a,b)=>a+b,0);
+const zoneAt=x=>{let z=0;while(z<7&&x>=zoneStart(z+1))z++;return z};
+const ICE_PROFILE=[
+ [0,55,550],[1600,55,550],[2200,85,515],[2800,65,530],
+ [3450,70,400],[4100,65,540],[4550,175,545],[4900,65,540],[5700,65,535],
+ [6200,180,535],[6850,100,395],[7450,70,535],[8100,205,540],[8700,65,535],
+ [9700,60,540],[10500,90,470],[11000,55,545],[11900,65,535],
+ [12500,130,470],[13200,55,545],[14100,55,545],[14800,90,510],[15400,65,535],
+ [16100,70,460],[16500,65,540],[16800,35,545],[17600,35,545],[17900,85,500],
+ [18500,160,535],[19000,65,395],[19600,50,520],[20000,175,545],[20500,65,535],
+ [21600,65,385],[22000,180,530],[22400,70,535],[24000,65,535],[24400,65,535]
+];
+const ICE_TEETH=[[6400,0,105,74],[6760,1,95,72],[8350,0,120,86],[11600,1,125,90],[18800,0,120,85],[19530,1,110,85],[20800,0,110,95],[21920,1,90,66],[22200,0,125,88]];
+const ICE_ROCKS=[[7200,385,75],[7900,250,70],[10300,185,70],[11800,390,80],[14700,260,70],[16400,360,85],[18500,375,80],[19800,245,75],[21700,210,75],[22300,380,85]];
+const ICE_TIPS=[
+ [1700,'Watch the passage','Avoid touching the ceiling or floor.'],
+ [2800,'Vril','Collect the small gold motes. They pay for upgrades in the workshop.'],
+ [6300,'Crystals','Red crystals are dangerous. Use your laser to break them.'],
+ [3400,'Field recordings','The violet cassette tapes contain hidden lore. Find all 33.'],
+ [11100,'The Singing Ice','Optional resonance chamber ahead.'],
+ [14700,'Remember the inscriptions','Three runes open the gate. Learn their shapes and meanings; the journal records them.'],
+ [17300,'Aurora Vault','Follow the upper passage for an optional relic.'],
+ [21900,'The Northern Gate','Choose the three runes in the order of the riddle.']
+];
+const INSCRIPTIONS=[[15300,'ᛁ','Isa','Ice'],[19300,'ᛋ','Sowilo','Sun'],[20900,'ᛞ','Dagaz','Day']];
+const PETS={
+ pip:{name:'Pip',kind:'Snow fox',who:'f',passive:'Attracts nearby vril motes.',active:'Forage: a greatly expanded collection radius for 8 seconds.',colors:['#f8e5d2','#e4a36e','#a4c9ed']},
+ owl:{name:'Noctua',kind:'Owl',who:'o',passive:'Extends slow-time effects.',active:'Stillness: slows the world for 5 seconds.',colors:['#b9abd9','#d0ddec','#e4bb78']},
+ nix:{name:'Nix',kind:'Crystal salamander',who:'x',passive:'Extends tone cannon effects.',active:'Ember: clears nearby red crystals.',colors:['#74c4a2','#b0c36b','#e28a85']}
+};
+const activePet=()=>P.pets&&P.pets[P.equipped]?P.pets[P.equipped]:null;
+const petName=()=>activePet()?.name||'Companion';
+const petLevel=()=>activePet()?.level||1;
+const petTrait=()=>petLevel()>=3?(activePet()?.trait||''):'';
+function addPet(id){P.pets=P.pets||{};if(!P.pets[id])P.pets[id]={name:PETS[id].name,color:PETS[id].colors[0],level:1,trait:''};if(!P.equipped)P.equipped=id;if(!P.equippedList.length)P.equippedList=[id];save()}
+function petAbility(){
+ if(state!=='play'||!activeIds().length||petCooldown>0)return;
+ const ids=activeIds();petCooldown=Math.max(12,30-3*(Math.max(...ids.map(levelOf))-1));petDash=3.2;for(const id of ids)abilityFX.push({kind:id,x:.25,y,life:3.2,max:3.2,color:getPet(id).color});
+ for(const id of ids){
+ if(id==='pip')petBoost=8+levelOf(id)*2+(traitOf(id)==='power'?4:0);
+ if(id==='owl'){fx.slow=Math.max(fx.slow,4+levelOf(id)*2+(traitOf(id)==='range'?4:0));if(traitOf(id)==='power')fx.shield=Math.max(fx.shield,8)}
+ if(id==='nix'){fx.tone=Math.max(fx.tone,3+levelOf(id)*2+(traitOf(id)==='range'?4:0));if(traitOf(id)==='power')fx.shield=Math.max(fx.shield,8)}
+ }
+ announce(ids.map(id=>getPet(id).name).join(' + '),'Companion skill activated',2.7);tone(659,0,1,.08);
+}
+const RUNES=[['ᚠ','Fehu','Wealth'],['ᛉ','Algiz','Protection'],['ᛁ','Isa','Ice'],['ᛋ','Sowilo','Sun'],['ᚱ','Raidho','Journey'],['ᛞ','Dagaz','Day']];
+function iceBounds(x){
+ let j=1;while(j<ICE_PROFILE.length-1&&ICE_PROFILE[j][0]<x)j++;
+ const a=ICE_PROFILE[j-1],b=ICE_PROFILE[j],f=Math.max(0,Math.min(1,(x-a[0])/(b[0]-a[0])));
+ const t=f*f*(3-2*f),bounds=[a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];for(const [at,side,w,depth] of ICE_TEETH){const k=Math.max(0,1-Math.abs(x-at)/w);bounds[side]+=(side===0?1:-1)*depth*k}return bounds;
+}
+function rand(n,k=0){const x=Math.sin(n*127.1+k*311.7)*43758.5453;return x-Math.floor(x)}
+const TAPE_SITES=[{z:-1,local:2120,y:245,k:0}];
+for(let z=0;z<8;z++){const locals=z===0?[4180,7900,16320,21520]:[1600,3660,6180,Math.floor((zoneLengths[z]-2100)/20)*20];locals.forEach((local,i)=>TAPE_SITES.push({z,local,y:[215,385,155,350][i],k:1+z*4+i}))}
+function tapeAt(x,z,local,b){for(const a of TAPE_SITES)if(a.z===z&&a.local===local&&!P.lore?.includes(a.k)){const yy=Math.max(b[0]+40,Math.min(b[1]-40,a.y));tapes.push({x,y:yy,k:a.k})}}
+function wall(i){
+  i=Math.max(0,i);
+  while(walls.length<=i){
+    const n=walls.length,x=n*STEP;
+    if(prologue){const b=training?trainingBounds(x):[36,565];walls.push(b);if(training){if(transit&&x>900&&x<TRANSIT_LEN-400&&n%41===0)rocks.push({x,y:150+rand(n,8)*300,h:55,hp:1});if(x>1100&&x<2800&&n%8===0)motes.push({x,y:300+95*Math.sin((x-1100)/370)});if([3340,3740,4160].includes(x))rocks.push({x,y:x===3740?370:260,h:55,hp:1});continue}if(x>950&&x<PROLOGUE_LEN-1000&&n%8===0)motes.push({x,y:300+65*Math.sin(n*.12)});tapeAt(x,-1,x,b);continue}
+    if(x<ICE_END){
+      const b=x>=21200&&x<=22200?[45,555]:iceBounds(x);walls.push(b);tapeAt(x,0,x,b);
+      const r=ICE_ROCKS.find(r=>r[0]===x);if(r)rocks.push({x,y:r[1],h:r[2]});
+      // Sparse trails. Each section is introduced in isolation.
+      const ranges=[[4050,4500],[5700,6050],[7000,7500],[9600,10000],[11300,11800],[14800,15300],[16100,16500],[16900,17500],[19000,19600],[21200,21600],[22400,22700]];
+      if(ranges.some(([a,b])=>x>=a&&x<=b)&&n%8===0){
+        let y=(b[0]+b[1])/2;
+        if(x>=16900&&x<17600)y=125;
+        motes.push({x,y});
+      }
+      
+      if(x===10440)orbs.push({x,y:300,k:0});
+      continue;
+    }
+    const z=zoneAt(x),local=x-zoneStart(z);
+    const len=zoneLengths[z];
+    const gap=Math.max(300,455-z*13),mid=300+Math.sin(local/(z===2?440:670))*65+Math.sin(local/2300)*45;
+    const j=rand(n,1)*7;
+    const f=Math.max(0,Math.min(1,local/500,(len-local)/1400));
+    const teeth=(Math.max(0,1-Math.abs((local%(z>=5?900:1500))-(z>=5?450:750))/(z>=5?125:160)))*(z>=3?55:42);
+    const side=Math.floor(local/(z>=5?900:1500))%2;
+    const b=[65+(mid-gap/2+j-65)*f+(side===0?teeth*f:0),535+(mid+gap/2-j-535)*f-(side===1?teeth*f:0)];
+    if(z===5&&local<len-BOSS_MARGIN-350)b[1]-=Math.max(0,Math.sin(local/380))*42;if(local>len-BOSS_MARGIN-350)b.splice(0,2,45,555);
+    walls.push(b);tapeAt(x,z,local,b);
+    if(local>500&&local<len-BOSS_MARGIN-550){
+      if(n%5===0&&n%24>2)motes.push({x,y:mid+Math.sin(n*.11)*60});
+      
+      if((z>=5?n%38===16:n%72===60))orbs.push({x,y:mid,k:Math.floor(rand(n,2)*4)});
+      if(n%(z>=5?25:39)===0)rocks.push({x,y:Math.max(b[0]+54,Math.min(b[1]-54,mid+(rand(n,3)-.5)*(gap-150))),h:Math.min(88,50+z*5),hp:1+Math.floor(z/3)});
+    }
+  }
+  return walls[i];
+}
+function press(){
+  if(!document.getElementById('s').hidden||['talk','gate','chapter','complete'].includes(state))return;
+  if(state==='ready'){if(P.resume)resumeSaved();else originStory();return}if(state==='arrival'){beginOpening();return}if(state==='dead'){if(performance.now()-over<500)return;retry();return}
+  if(state==='ready'&&stage>0&&P.far>=3&&!fx.shield)fx.shield=10+P.l[0]*3;
+  if(state==='paused'){v=0;fx.guard=Math.max(fx.guard,1.1);if(window.speechSynthesis?.paused)speechSynthesis.resume()}
+  audio();document.getElementById('p').hidden=true;
+  held=true;state='play';
+}
+const release=()=>held=false;
+const releaseFire=()=>fireHeld=false;
+document.getElementById('menuBtn').onclick=pauseMenu;document.getElementById('abilityBtn').onclick=petAbility;
+const fireBtn=document.getElementById('fireBtn'),thrustBtn=document.getElementById('thrustBtn');
+let thrustPointer=null,firePointer=null;
+const beginThrust=e=>{e.preventDefault();thrustPointer=e.pointerId;try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}c.focus();press()};
+const beginFire=e=>{e.preventDefault();firePointer=e.pointerId;try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}c.focus();if(state==='play'){fireHeld=true;fireLaser()}};
+c.addEventListener('pointerdown',beginThrust);thrustBtn.addEventListener('pointerdown',beginThrust);fireBtn.addEventListener('pointerdown',beginFire);
+document.getElementById('fieldBtn').onclick=()=>{c.focus();activateField()};
+document.getElementById('timeBtn').onclick=()=>{c.focus();activateTime()};
+document.getElementById('abilityBtn').onclick=()=>{c.focus();petAbility()};
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{if(e.pointerId===thrustPointer){thrustPointer=null;release()}if(e.pointerId===firePointer){firePointer=null;releaseFire()}}));
+addEventListener('blur',()=>{thrustPointer=firePointer=null;release();releaseFire();if(state==='play')pauseMenu()});
+addEventListener('keydown',e=>{
+ if(state==='resonance'&&puzzleKey){const i=['KeyA','KeyS','KeyD','KeyF'].indexOf(e.code);if(i>=0){e.preventDefault();if(!e.repeat)puzzleKey(i);return}}
+ if(e.code==='Escape'&&['play','paused'].includes(state)&&document.getElementById('s').hidden){e.preventDefault();pauseMenu();return}
+ if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||!document.getElementById('s').hidden)return;
+ if(e.code==='KeyB'){e.preventDefault();if(!e.repeat)petAbility();return}
+ if(e.code==='KeyX'){e.preventDefault();fireHeld=true;fireLaser();return}
+ if(e.code==='KeyC'){e.preventDefault();if(!e.repeat)activateField();return}
+ if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)activateTime();return}
+ if(['KeyZ','Space','ArrowUp','ArrowLeft'].includes(e.code)){if(e.target.tagName==='BUTTON'&&e.code==='Space')return;e.preventDefault();if(!e.repeat)press()}
+});
+addEventListener('keyup',e=>{if(['KeyZ','Space','ArrowUp','ArrowLeft'].includes(e.code))release();if(e.code==='KeyX')releaseFire()});
+function announce(text,detail='',seconds=4){
+ const el=document.getElementById('notice');el.replaceChildren(document.createTextNode(text));if(detail)el.appendChild(Object.assign(document.createElement('small'),{textContent:detail}));el.hidden=false;noticeUntil=performance.now()+seconds*1000;
+}
+function award(n){P.v+=n;got+=n;save()}
+function recordBest(){const m=flightMeters();if(m>best){best=m;try{localStorage.setItem(BEST_KEY,best)}catch(e){}}}
+function checkpoint(at,silent=false){checkpointLocal=at;iceCheckpoint=at;P.resume={z:transit?-3:training?-2:prologue?-1:stage,cp:at};if(!prologue&&stage===0)P.iceCheckpoint=at;save();hull=craft().hp;if(!seenWaystone&&!P.waystoneTaught&&!silent){seenWaystone=true;P.waystoneTaught=true;save();announce('Waystone saved','A checkpoint restores your hull. Your progress is saved here.',5);voice('This is a waystone. Your progress is saved here.');}else if(!silent&&performance.now()>noticeUntil)announce('Waystone saved','Hull restored',2);tone(523,0,1,.06)}
+function hurt(blockable=true){if(training&&!transit){abilityFX.push({kind:'hit',x:.25,y,life:.35,max:.35,color:'#ffb0a6'});fx.guard=1;return}if(fx.guard)return;if(blockable&&fieldTime>0)return;if(fx.shield){fx.shield=0;fx.guard=1.2;tone(196,0,.7,.1);return}hull--;fx.guard=1.55;burst(.25,y,'#ff9e83',11);tone(150,0,.5,.1);if(hull<=0)die()}
+function activateField(){if(state!=='play'||!P.field||fieldCooldown>0)return;fieldTime=3.8+P.l[0]*.6;abilityFX.push({kind:'field',x:.25,y,life:1.3,max:1.3,color:'#9effed'});fieldCooldown=16;enemyShots=enemyShots.filter(a=>Math.hypot((a.x-.25)*W/s,a.y-y)>150);tone(329.63,0,1.5,.09);announce('Merkaba field','Deflects enemy fire',2)}
+function activateTime(){if(state!=='play'||!P.timePower||timeCooldown>0)return;fx.slow=Math.max(fx.slow,6+P.l[1]);timeCooldown=22;abilityFX.push({kind:"time",x:.25,y,life:1.7,max:1.7,color:"#d6b2ff"});announce('Chronal dilation','Time slowed',2);tone(196,0,1.4,.08)}
+function fireLaser(){if(state!=='play'||!P.laser||fireCooldown>0)return;const cfg=craft(),count=fx.tone?Math.max(3,cfg.shot):cfg.shot;fireCooldown=Math.max(.09,cfg.rate-(P.laserLevel||0)*.023-(fx.tone?.045:0));for(let i=0;i<count;i++)shots.push({x:.25+25/(W/s),y:y+(i-(count-1)/2)*8,vy:(i-(count-1)/2)*(count>2?48:8),damage:1+(P.laserLevel||0)*.22+(fx.tone?.5:0)});tone(740,0,.10,.024,.006)}
+function burst(x,y,color,n=7){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2;sparks.push({x,y,vx:Math.cos(a)*.18,vy:Math.sin(a)*90,life:.35+Math.random()*.45,color})}}
+function enemyWave(z){const n=prologue?3:Math.min(7,2+z),patterns=['arc','vee','stream','weave'];const style=patterns[Math.floor(combatClock/5)%patterns.length];for(let i=0;i<n;i++){const base=style==='vee'?300+(i%2?1:-1)*Math.ceil(i/2)*52:style==='stream'?190+(i%3)*95:300+(i-(n-1)/2)*48;enemies.push({x:1.05+i*.095,y:base,base,age:0,phase:i*.42,hp:1+Math.floor(Math.max(0,z-1)/3),style,speed:.14+z*.012,next:1.5+i*.25,color:prologue?'#e9b7a1':['#bbd8ff','#b3e996','#e8b1ff','#e4d69c','#edb7a0','#84dcdf','#c7a6ff'][Math.max(0,z-1)%7]})}}
+function hostile(x,yy,vy=0,speed=.36,r=7,seal=false){enemyShots.push({x,y:yy,vy,speed,r,seal})}
+function spawnBoss(){
+ const profile=bossProfiles[prologue?0:stage+1],kind=bossProfiles.indexOf(profile);
+ boss={profile,kind,t:0,next:1.8,hp:profile[2],max:profile[2],y:300,phase:0,flash:0,open:0,clock:0,sealHits:0,mode:bossModes[kind][0],safe:300,weak:300,telegraph:0,missileTimer:0};
+ enemyShots=[];enemies=[];shots=[];y=300;v=0;hull=craft().hp;fx.guard=2;
+ announce(profile[0],modeNames[boss.mode]+' · then fire at the core',6);voice(profile[0]+'. '+modeNames[boss.mode].toLowerCase()+'. Then fire at the core.');
+}
+function openCore(){if(!boss||boss.open>0)return;boss.open=7;boss.clock=0;boss.flash=.22;boss.sealHits=0;enemyShots=enemyShots.filter(a=>!a.seal);burst(.79,boss.y,'#fff1a6',24);abilityFX.push({kind:'field',x:.79,y:boss.y,life:.8,max:.8,color:'#ffe495'});tone(659,0,.65,.08);announce('CORE EXPOSED','Fire at the eye · '+(boss.phase+1)+'/3',3)}
+function advanceBoss(){if(!boss)return;boss.phase++;boss.hp=boss.max*(3-boss.phase)/3;boss.open=0;boss.clock=0;boss.sealHits=0;boss.missileTimer=0;boss.telegraph=0;enemyShots=[];if(boss.phase<3){boss.mode=bossModes[boss.kind][boss.phase];fx.guard=Math.max(fx.guard,1.2);hull=Math.min(craft().hp,hull+1);announce('Seal '+(boss.phase+1)+' / 3',modeNames[boss.mode],4);[330,440,660].forEach((f,i)=>tone(f,i*.09,.65,.055))}}
+function updateBoss(dt,t){
+ const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-t);b.clock+=dt;
+ const k=b.kind,amp=[75,35,120,90,65,30,100,105,100][k];
+ b.y=300+Math.sin(b.t*(.62+k*.075+b.phase*.18))*amp;
+ if(b.open>0){b.open=Math.max(0,b.open-t);if(!b.open){b.clock=0;b.sealHits=0;b.missileTimer=0;announce('Core sealed',modeNames[b.mode],3)}}
+ else if(b.mode==='node'){b.weak=b.y+Math.sin(b.clock*1.4+b.phase*2)*42;if(b.clock>1.0)b.telegraph=0}
+ else if(b.mode==='intercept'){b.missileTimer-=dt;if(b.missileTimer<=0){b.missileTimer=2.3;const target=Math.max(125,Math.min(475,y));hostile(.76,b.y,(target-b.y)*.54,.32,12,true)}}
+ else if(b.mode==='evade'){
+  if(b.clock<.12){b.safe=y>300?150:450;b.telegraph=1}
+  if(b.clock>=3.3){if(Math.abs(y-b.safe)<81){openCore()}else{hurt();b.clock=0;b.telegraph=0;burst(.25,y,'#ffb284',15)}}}
+ if(b.t>=b.next){b.next+=Math.max(.78,b.profile[4]+.1-b.phase*.12);
+  const xx=.76,yy=b.y,aim=(y-yy)*.56,spread=(k+b.phase)%4;
+  if(b.mode==='evade'&&!b.open){for(const j of [-1,1])hostile(xx,yy+j*22,j*82,.30,6)}
+  else if(spread===0){hostile(xx,yy,aim,.39,8);if(b.phase)hostile(xx,yy,aim+85,.33,6)}
+  else if(spread===1){for(let i=-1-b.phase;i<=1+b.phase;i++)hostile(xx,yy,aim+i*65,.32,6)}
+  else if(spread===2){for(let i=-2;i<=2;i++)hostile(xx,yy,i*70,.28+b.phase*.03,7)}
+  else{for(let i=0;i<3+b.phase;i++)hostile(xx,yy+(i-1)*22,Math.sin(b.t*1.8+i*.75)*150,.36,6)}
+ }
+}
+function combatStep(t,q){
+ const vw=W/s,slow=fx.slow?.55:(!prologue&&stage===3&&Math.sin(zoneLocal()/720)>.55?.70:1),dt=t*slow,z=prologue?0:stage;
+ combatClock+=dt;fireCooldown=Math.max(0,fireCooldown-t);fieldTime=Math.max(0,fieldTime-t);fieldCooldown=Math.max(0,fieldCooldown-t);timeCooldown=Math.max(0,timeCooldown-t);petDash=Math.max(0,petDash-t);
+ if(fireHeld)fireLaser();
+ if(!training&&!boss&&(prologue||stage>0)&&zoneLocal()>900&&zoneLocal()<(prologue?PROLOGUE_LEN:zoneLengths[stage])-BOSS_MARGIN-500){enemyTimer-=dt;if(enemyTimer<=0){enemyWave(z);enemyTimer=Math.max(2.1,5.6-z*.42)}}
+ for(const a of enemies){a.age+=dt;a.x-=a.speed*dt;a.y=Math.max(95,Math.min(505,a.base+Math.sin(a.age*(a.style==='weave'?2.9:1.5)+a.phase)*(a.style==='arc'?75:38)));if(a.x<.95&&a.x>.34&&a.age>a.next){a.next+=2.8-z*.15;hostile(a.x,a.y,(y-a.y)*.32,.30+z*.018,6)}if(a.x>.1&&a.x<.32&&Math.hypot((a.x-.25)*vw,a.y-y)<28*q+12){hurt();a.hp=0;burst(a.x,a.y,a.color)}}
+ if(boss)updateBoss(dt,t);
+ for(const shot of shots){const sx0=shot.x,sy0=shot.y;shot.x+=1.42*t;shot.y+=shot.vy*t;if(shot.x>1.15||shot.y<0||shot.y>600){shot.dead=true;continue}
+  for(const a of enemyShots)if(!a.dead&&Math.abs((shot.x-a.x)*vw)<a.r+15+(shot.x-sx0)*vw&&Math.abs(shot.y-a.y)<a.r+12+Math.abs(shot.y-sy0)){a.dead=true;shot.dead=true;intercepts++;burst(a.x,a.y,a.seal?'#ffdf90':'#fdb68c',a.seal?19:10);tone(300,0,.14,.028);if(a.seal&&boss?.mode==='intercept'&&!boss.open)openCore();break}
+  if(shot.dead)continue;
+  if(boss&&Math.abs((shot.x-.79)*vw)<55&&Math.abs(shot.y-(boss.mode==='node'&&!boss.open?boss.weak:boss.y))<(boss.mode==='node'&&!boss.open?26:53)){
+   shot.dead=true;burst(shot.x,shot.y,boss.open?'#fff1a6':boss.profile[3],5);
+   if(boss.open>0){boss.hp-=shot.damage;boss.flash=.12;const threshold=boss.max*(2-boss.phase)/3;if(boss.hp<=threshold+.0001){advanceBoss()}}
+   else if(boss.mode==='node'&&boss.clock>1.0){boss.sealHits++;if(boss.sealHits>=2+Math.floor(boss.kind/4))openCore()}
+   continue
+  }
+  for(const a of enemies)if(!shot.dead&&a.hp>0&&Math.abs((shot.x-a.x)*vw)<18&&Math.abs(shot.y-a.y)<17){a.hp-=shot.damage;shot.dead=true;burst(a.x,a.y,a.color,4);if(a.hp<=0){P.v+=1;got++;if(stage>=4)surge+=2}break}
+  if(!boss)for(const r of rocks)if(!shot.dead&&Math.abs((shot.x-.25)*vw-(r.x-d))<21&&Math.abs(shot.y-r.y)<r.h/2+5){r.hp=(r.hp||1)-shot.damage;shot.dead=true;if(r.hp<=0)burst(shot.x,r.y,'#ff717f',9);break}
+ }
+ shots=shots.filter(a=>!a.dead);enemies=enemies.filter(a=>a.x>-.1&&a.hp>0);rocks=rocks.filter(a=>a.hp===undefined||a.hp>0);
+ for(const a of enemyShots){if(a.dead)continue;a.x-=a.speed*dt;a.y+=a.vy*dt;if(Math.hypot((a.x-.25)*vw,a.y-y)<a.r+14*q+(fieldTime>0?21:0)){a.x=-1;hurt();burst(.25,y,'#a0f3ea',3)}}
+ enemyShots=enemyShots.filter(a=>!a.dead&&a.x>-.1&&a.y>-30&&a.y<630);
+ for(const a of sparks){a.x+=a.vx*t;a.y+=a.vy*t;a.life-=t}sparks=sparks.filter(a=>a.life>0);
+ for(const a of abilityFX)a.life-=t;abilityFX=abilityFX.filter(a=>a.life>0);
+ if(boss&&boss.hp<=0&&state==='play'){const name=boss.profile[0],id=prologue?-1:stage;boss=null;bossDone=true;enemyShots=[];shots=[];burst(.79,300,'#ffe29a',26);if(!P.bosses.includes(id)){P.bosses.push(id);award(18+Math.max(0,stage)*9)}fx.guard=3;hull=craft().hp;announce(name+' defeated','Hull restored · passage clear',4);[392,523,659,784].forEach((f,i)=>tone(f,i*.12,1.4,.08));unlockAfterBoss(id);save()}
+}
+function unlockAfterBoss(id){if(id===1&&!P.field){P.field=true;announce('Merkaba field unlocked','Press C to deflect incoming fire',6)}if(id===2&&!P.crafts.includes('lunar'))P.crafts.push('lunar');if(id===3&&!P.timePower){P.timePower=true;announce('Chronal dilation unlocked','Press V to slow time',6)}if(id===5&&!P.crafts.includes('bell'))P.crafts.push('bell');if(id===6&&!P.crafts.includes('merkaba'))P.crafts.push('merkaba')}
+
+function die(){if(state==='dead')return;state='dead';fireHeld=false;if(window.speechSynthesis)speechSynthesis.cancel();document.getElementById('cap').hidden=true;[330,247,165].forEach((f,i)=>tone(f,i*.18,2.5,.14));save();recordBest();shop();held=false;over=performance.now()}
+function step(t){
+ const prev=d,gentle=training||!prologue&&stage===0,local=zoneLocal(),z=stage;
+ const wind=!prologue&&z===1?Math.sin(d/340)*140:!prologue&&z===2?Math.sin(d/190)*80:!prologue&&z===7?Math.sin(d/380)*175:0;
+ const grav=!prologue&&z===7?.62+.43*(1+Math.sin(d/700)):!prologue&&z===5?1.15:1;
+ v+=((held?(gentle?-490:-690):(gentle?420:620))*grav+wind)*t;v=Math.max(gentle?-205:-275,Math.min(gentle?210:300,v));y+=v*t;
+ petCooldown=Math.max(0,petCooldown-t);petBoost=Math.max(0,petBoost-t);
+ for(const k of ['shield','guard','slow','small','tone'])fx[k]=Math.max(0,fx[k]-t);
+ if(!boss)d+=(training?155:prologue?175:gentle?(d<2800?140:d<GATE?190:125):Math.min(340,205+stage*17))*(fx.slow?.60:(!prologue&&stage===3&&Math.sin(local/720)>.55?.70:1))*t;
+ if(capLeft>0){capLeft-=t;if(capLeft<=0)document.getElementById('cap').hidden=true}
+ const px=d,q=fx.small?.62:1;wall(Math.floor((d+600)/STEP));
+ orbs=orbs.filter(o=>{if(Math.hypot(o.x-px,o.y-y)>18+22*q)return o.x>d-120;if(o.k===0)fx.shield=10+P.l[0]*3;if(o.k===1)fx.slow=6+P.l[1]*1.5+(hasPet('owl')?levelOf('owl')*1.5:0);if(o.k===2)fx.small=8+P.l[2]*2;if(o.k===3)fx.tone=8+P.l[3]*2+(hasPet('nix')?levelOf('nix')*1.5:0);[0,4,7].forEach((n,i)=>tone(440*2**((n+o.k*2)/12),i*.09,1.2,.07));return false});
+ motes=motes.filter(o=>{if(Math.hypot(o.x-px,o.y-y)>12+18*q)return o.x>d-100;const gain=hasPet('pip')&&petBoost&&traitOf('pip')==='power'?2:1;P.v+=gain;got+=gain;if(stage>=3&&!prologue)surge++;tone(523.25*2**([0,2,4,7,9,12,16][Math.random()*7|0]/12),0,.35,.018,.02);return false});
+ if(stage>=3&&!prologue&&surge>=18){surge=0;abilityFX.push({kind:'surge',x:.25,y,life:2.2,max:2.2,color:'#fff3be'});fx.shield=Math.max(fx.shield,12+P.l[0]*3);fx.tone=Math.max(fx.tone,12+P.l[3]*2);fx.slow=Math.max(fx.slow,6+P.l[1]);fx.small=Math.max(fx.small,10+P.l[2]*2);fieldTime=Math.max(fieldTime,4);announce('VRIL SURGE','All systems resonating',3)}
+ tapes=tapes.filter(o=>{if(Math.hypot(o.x-px,o.y-y)>26+18*q)return o.x>d-100;play(o.k);return false});
+ for(const r of rocks){if(r.b===undefined)r.b=r.y;r.y=r.b+(stage>=3&&!prologue?Math.sin(d/150+r.x)*(14+stage*3):0)}
+ if(fx.tone&&!boss)rocks=rocks.filter(r=>{const a=r.x-px;if(a>-20&&a<245&&Math.abs(r.y-y)<92){burst(.25+a/(W/s),r.y,'#ff9ea4',5);return false}return true});
+ let top=0,bottom=600;for(const dx of [-24*q,0,24*q]){const w=wall(Math.floor((px+dx)/STEP));top=Math.max(top,w[0]);bottom=Math.min(bottom,w[1])}
+ if(boss){top=45;bottom=555}
+ if(y-14*q<top||y+14*q>bottom){y=Math.max(top+15*q,Math.min(bottom-15*q,y));v=0;if(!(gentle&&d<1600))hurt(false)}
+ if(!boss)for(const r of rocks)if(Math.abs(r.x-px)<16+22*q&&Math.abs(r.y-y)<r.h/2+14*q)hurt();
+ if(!prologue&&gentle&&Math.abs(d-SHELF.x)<SHELF.w/2+24*q&&Math.abs(y-SHELF.y)<SHELF.h/2+14*q){y=SHELF.y+(y<SHELF.y?-1:1)*(SHELF.h/2+15*q);v=0;hurt(false)}
+ if(hasPet('pip'))for(const o of motes){const a=px-o.x,b=y-o.y;if(Math.hypot(a,b)<(petBoost?270+(traitOf('pip')==='range'?90:0):85+levelOf('pip')*25+(traitOf('pip')==='range'?60:0))){o.x+=a*t*6;o.y+=b*t*6}}
+ combatStep(t,q);if(state!=='play')return;
+ if(transit){
+  if(prev<2300&&d>=2300)checkpoint(2300,true);
+  if(prev<4800&&d>=4800)checkpoint(4800,true);
+  if(d>=TRANSIT_LEN){P.resume={z:-1,cp:0};save();stageWrap(-3,()=>transitionMap(-3,-1,()=>startBorder(0)));return}
+ }else if(training){
+  if(prev<700&&d>=700){announce('GLIDE','Release Z to descend. Tap it to stay level.',5);voice('Release Z to descend. Tap it to stay level.')}
+  if(prev<1450&&d>=1450){announce('VRIL MOTES','Gold motes pay for ship upgrades.',5);voice('Those gold motes are fuel for the workshop.')}
+  if(prev<2300&&d>=2300)checkpoint(2300);
+  if(prev<2900&&d>=2900){P.laser=true;save();announce('LASER TEST','Hold X to clear the floating test targets.',6);voice('The laser is armed. Hold X to clear the targets.')}
+  if(d>=TRAIN_LEN){P.trainingDone=true;P.resume={z:-3,cp:0};save();stageWrap(-2,()=>transitionMap(-2,-3,()=>startTraining(0,true)));return}
+ }else if(prologue){
+  if(prev<850&&d>=850){P.laser=true;save();announce('Laser armed','Hold X to fire. Shoot incoming missiles, or dodge them.',6);voice('Laser armed. Hold X to fire.')}
+  if(prev<1750&&d>=1750&&!P.tapeTaught){P.tapeTaught=true;save();announce('Lore tapes','Collect the violet cassettes · 33 in the campaign',5);voice('The violet cassettes are hidden recordings. Collect all thirty-three.')}if(prev<2600&&d>=2600)checkpoint(2600);
+  if(!bossDone&&!boss&&d>=PROLOGUE_LEN-BOSS_MARGIN){d=PROLOGUE_LEN-BOSS_MARGIN;spawnBoss();return}
+  if(bossDone&&d>=PROLOGUE_LEN){P.originDone=true;P.resume={z:0,cp:0};save();stageWrap(-1,()=>transitionMap(-1,0,()=>start(0,0,true)));return}
+ }else if(gentle){
+  for(const tip of ICE_TIPS)if(prev<tip[0]&&d>=tip[0]&&!seenTutorial.has(tip[0])){seenTutorial.add(tip[0]);if([1700,2800,3400].includes(tip[0])&&P.trainingDone)continue;announce(tip[1],tip[2],6);if(tip[0]!==3400||!P.tapeTaught)voice(tip[2]);if(tip[0]===3400){P.tapeTaught=true;save()}}
+  for(const at of CHECKPOINTS)if(prev<at&&d>=at)checkpoint(at,at===21100);
+  if(!resonanceDone&&d>10900&&d<SONG){echoPulse-=t;if(echoPulse<=0){echoPulse=1.3;tone(220,0,.75,.027,.08);tone(233.08,.08,.8,.014,.1)}}
+  if(!resonanceDone&&d>=SONG){d=SONG;y=300;v=0;state='resonance';held=false;const box=menuBox('The Singing Ice');box.append(el('p','A chamber hums beyond the main passage. Its echo may conceal a relic.'),btn('Investigate the chamber',resonancePuzzle,true),btn('Continue flight',()=>{resonanceDone=true;closeMenu();state='paused'}));return}
+  for(const [at,r,name,meaning] of INSCRIPTIONS)if(prev<at&&d>=at){if(!P.runes.includes(r))P.runes.push(r);save();announce(r+' · '+name,meaning+' · remember for the final gate',7);voice(name+'. '+meaning+'. Remember this rune for the gate.')}
+  if(!secretThisRun&&Math.abs(d-SHELF.x)<48&&Math.abs(y-125)<52){secretThisRun=true;P.secret=true;if(!P.secretPaid){P.secretPaid=true;award(35)}save();announce('Aurora relic recovered','',4);tone(659,0,1,.1)}
+  if(!bossDone&&!boss&&d>=21600){d=21600;spawnBoss();return}
+  if(!gateOpen&&d>=GATE){d=GATE;y=300;v=0;openGate();return}
+  if(d>=ICE_END){d=ICE_END;finishIce();return}
+ }else{
+  const len=zoneLengths[stage],here=zoneLocal(),before=prev-zoneStart(stage);
+  for(const cp of [Math.floor(len*.38/20)*20,Math.floor(len*.69/20)*20])if(before<cp&&here>=cp)checkpoint(cp);
+  if(stage===4&&before<6100&&here>=6100&&!seenTutorial.has(6100)){seenTutorial.add(6100);chladniOffer();return}
+  if(stage===6&&before<6200&&here>=6200&&!seenTutorial.has(6200)){seenTutorial.add(6200);laterGate();return}
+  if(!bossDone&&!boss&&here>=len-BOSS_MARGIN){d=zoneStart(stage)+len-BOSS_MARGIN;spawnBoss();return}
+  if(bossDone&&here>=len){finishZone();return}
+ }
+ if(Math.floor(prev/400)!==Math.floor(d/400))recordBest();rocks=rocks.filter(o=>o.x>d-150);
+}
+function scene(z,w,t){
+  g.fillStyle=g.strokeStyle='rgba(255,240,210,.16)';g.lineWidth=4;
+  if(z===7){for(let i=0;i<70;i++){g.fillRect(((i*137-d*.1)%w+w)%w,(i*89)%600,2+i%2,2+i%2)}
+    g.beginPath();g.ellipse(w*.7,180,90,24,-.3,0,7);g.stroke();g.beginPath();g.arc(w*.7,180,42,0,7);g.fill();return}
+  for(let i=0;i<6;i++){
+    const x=((i*260-d*.2)%1560+1560)%1560-150,h=120+(i*71)%130;g.beginPath();
+    if(z===0||z===3){g.moveTo(x-140,600);g.lineTo(x,600-h*1.8);g.lineTo(x+140,600);g.fill()}
+    else if(z===1){g.moveTo(x-30,600);g.lineTo(x,600-h);g.lineTo(x+30,600);g.fill()}
+    else if(z===2){g.fillRect(x-7,600-h,14,h);g.arc(x,600-h,55,0,7);g.fill()}
+    else if(z===4){g.arc(x,600,h,Math.PI,0);g.stroke();g.beginPath();g.arc(x,150+h/3+Math.sin(t/700+i)*8,9,0,7);g.fill()}
+    else if(z===5){for(let k=0;k<4;k++)g.fillRect(x-80+k*20,600-(k+1)*45,160-k*40,43)}
+    else{for(let k=0;k<3;k++)g.fillRect(x+k*40,600-h,14,h);g.fillRect(x-8,600-h-18,110,16);g.beginPath();g.arc(x+120,(600-(t/20+i*97)%620),5,0,7);g.stroke()}
+  }
+}
+function draw(t){
+  if(arcade()&&!['ready','dead','origin','map'].includes(state))return drawArcade(t);
+  const m=flightMeters(),zi=Math.min(7,stage),Z=ZONES[zi],camera=d-W/s*.25;
+  const sky=g.createLinearGradient(0,0,0,H);const iceSky=d<3900?['#071329','#21465b']:d<11000?['#0a172e','#286879']:d<15400?['#17112f','#36516d']:d<GATE?['#0d2038','#307084']:['#15233d','#b68d84'];sky.addColorStop(0,zi===0?iceSky[0]:Z[1]);sky.addColorStop(1,zi===0?iceSky[1]:Z[2]);
+  g.fillStyle=sky;g.fillRect(0,0,W,H);
+  g.save();g.scale(s,s);
+  if(training)ontarioScene(W/s,t);else if(prologue)borderScene(W/s,t);else if(zi===0)iceAtmosphere(W/s,t);else scene(zi,W/s,t);
+  if(!training&&(zi===0||zi===1||zi===7))for(let a=0;a<3;a++){g.strokeStyle=['#4dffb41c','#59d8ff18','#b58cff18'][a];g.lineWidth=70;g.beginPath();for(let x=0;x<=W/s+40;x+=40){const q=170+a*90+Math.sin(x*.006+t*.0003+a*2+d*.0004)*60;x?g.lineTo(x,q):g.moveTo(x,q)}g.stroke()}
+  const vw=W/s,px=vw*.25,first=Math.floor(camera/STEP),last=first+Math.ceil(vw/STEP)+2;
+  for(const k of[0,1]){
+    g.fillStyle=training?'#193e36':zi===0?'#567e94':Z[3];g.strokeStyle=training?'#83b6a5':zi===0?'#b9e6eb':Z[4];g.lineWidth=3;g.beginPath();g.moveTo(-20,k?620:-20);
+    for(let i=first;i<=last;i++)g.lineTo(i*STEP-camera,wall(i)[k]);
+    g.lineTo(vw+40,k?620:-20);g.fill();g.stroke();
+  }
+  g.font='24px "Noto Sans Runic",serif';g.textAlign='center';g.textBaseline='middle';
+  const R='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛋᛏᛒᛖᛗᛚᛜᛞᛟ';
+  g.fillStyle=Z[4];
+  if(zi!==0)for(let i=first-first%6;i<=last;i+=6){const w=wall(i);g.fillText(R[((i/6%24)+24)%24],i*STEP-camera,w[0]-24);g.fillText(R[(((i/6+11)%24)+24)%24],i*STEP-camera,w[1]+24)}
+  if(stage===0&&!prologue){drawIce(camera,t);if(state==='arrival'||(state==='talk'&&d===0))drawAelin(vw,t)}
+  for(const r of rocks){if(boss)continue;const x=r.x-camera,a=r.h/2,k=zi%4;g.fillStyle='#8e1230';g.strokeStyle='#ff4d5e';g.shadowColor='#ff2038';g.shadowBlur=14;g.beginPath();
+    if(k===0){g.moveTo(x,r.y-a-6);g.lineTo(x+16,r.y-a+14);g.lineTo(x+16,r.y+a-14);g.lineTo(x,r.y+a+6);g.lineTo(x-16,r.y+a-14);g.lineTo(x-16,r.y-a+14)}
+    else if(k===1){for(let i=0;i<20;i++){const q=i*Math.PI/10,R=i%2?11:1;g.lineTo(x+Math.cos(q)*(i%2?11:22),r.y+Math.sin(q)*(i%2?a*.5:a+4))}}
+    else if(k===2){for(const j of[-1,0,1]){g.moveTo(x+13,r.y+j*22);g.arc(x,r.y+j*22,13,0,7)}}
+    else{g.ellipse(x,r.y,18,a,Math.sin(t/300+r.x)*.12,0,7)}
+    g.closePath();g.fill();g.stroke();g.shadowBlur=0;g.save();g.translate(x,r.y);g.rotate(Math.PI);g.fillStyle='#ffd9d9';g.fillText('ᛉ',0,0);g.restore()}
+  g.fillStyle=g.shadowColor='#ffe59a';g.shadowBlur=10;for(const o of motes){g.beginPath();g.arc(o.x-camera,o.y,4,0,7);g.fill()}g.shadowBlur=0;
+  for(const o of tapes){const x=o.x-camera;g.fillStyle='#c0b9ec';g.fillRect(x-24,o.y-16,48,32);g.fillStyle='#0b1030';g.fillRect(x-17,o.y-6,34,14);g.fillStyle='#f1e3bd';for(const k of[-9,9]){g.beginPath();g.arc(x+k,o.y+1,4,0,7);g.fill()}if(Math.abs(x-px)<320){g.font='10px Cinzel,serif';g.fillStyle='#eadfff';g.fillText('LORE TAPE',x,o.y-26)}}
+  for(const o of orbs){const x=o.x-camera,oy=o.y+Math.sin(t/250)*6,col=['#ffd86b','#c3a6ff','#7dffa8','#6fd8ff'][o.k];g.strokeStyle=g.shadowColor=col;g.shadowBlur=18;g.fillStyle='#0b1030';g.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;g.lineTo(x+Math.cos(a)*19,oy+Math.sin(a)*19)}g.closePath();g.fill();g.stroke();g.fillStyle=col;g.fillText(['ᛉ','ᛁ','ᛜ','ᚨ'][o.k],x,oy);g.shadowBlur=0}
+  g.textBaseline='alphabetic';
+  if(fx.tone&&state==='play'){g.strokeStyle='#6fd8ff';g.lineWidth=3;for(let i=0;i<3;i++){const q=(t/3+i*80)%240;g.globalAlpha=1-q/240;g.beginPath();g.arc(px+q,y,14+q/5,-.9,.9);g.stroke()}g.globalAlpha=1}
+  drawCombat(vw,t);drawAbilityFX(vw,t);
+  activeIds().forEach((id,i)=>drawPetSprite(px+(petDash>0?55+(W/s)*.26*Math.sin(Math.PI*petDash/3.2)+Math.sin(t*.008+i)*18:-49-i*20),y+(i-1)*24+17,t,id));
+  if(fieldTime>0){g.save();g.translate(px,y);g.rotate(t/500);g.strokeStyle='#bafffa';g.shadowColor='#72eedc';g.shadowBlur=17;g.lineWidth=2;for(let k=0;k<2;k++){g.beginPath();for(let j=0;j<3;j++){const a=j*2*Math.PI/3+k*Math.PI;g.lineTo(Math.cos(a)*48,Math.sin(a)*48)}g.closePath();g.stroke()}g.restore()}
+  g.translate(px,y);g.rotate(v/1400);
+  [[fx.shield,10+P.l[0]*3,'#ffd86b'],[fx.slow,6+P.l[1]*1.5,'#c3a6ff'],[fx.small,8+P.l[2]*2,'#7dffa8'],[fx.tone,8+P.l[3]*2,'#6fd8ff']].forEach(([left,max,col],i)=>{if(!left)return;const r=(fx.small?26:38)+i*6;g.strokeStyle=col;g.lineWidth=3;g.beginPath();g.arc(0,-2,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,left/max));g.stroke()});
+  if(fx.small)g.scale(.6,.6);
+  g.shadowColor='#7dffd4';g.shadowBlur=held?28:12;
+  g.fillStyle='#8ffbe0';g.beginPath();g.ellipse(0,-4,11,11,0,Math.PI,0);g.fill();
+  g.fillStyle=craft().color;g.beginPath();g.ellipse(0,1,28+(P.craft==='bell'?7:0),8+(P.craft==='bell'?4:0),0,0,7);g.fill();
+  g.shadowBlur=0;g.fillStyle='#0b1030';
+  for(let i=-1;i<2;i++){g.beginPath();g.arc(i*13,2,2.5+Math.sin(t/120+i)*.6,0,7);g.fill()}
+  g.restore();
+  // lamplight: the dark closes in away from the craft
+  const lx=px*s,ly=y*s,l=g.createRadialGradient(lx,ly,60*s,lx+120*s,ly,700*s);
+  l.addColorStop(0,'rgba(5,10,32,0)');l.addColorStop(1,'rgba(5,10,32,.65)');
+  g.fillStyle=l;g.fillRect(0,0,W,H);
+  g.fillStyle='#fff3cf';g.shadowColor='#000';g.shadowBlur=8;g.textAlign='left';g.font='700 '+Math.min(18,W/24)+'px Cinzel,serif';
+  const section=stage===0?(d<3900?'The Quiet Coast':d<11000?'Glacial Galleries':d<15400?'The Singing Ice':d<GATE?'The Rune Trail':'The Northern Gate'):Z[0];
+  if(!['ready','arrival'].includes(state)){
+   g.fillText(Math.floor(m)+' m',18,26);g.textAlign='center';g.fillStyle='#e0d5ff';g.fillText('▣ '+(P.lore?.length||0)+'/33',W/2,26);g.textAlign='right';g.fillStyle='#ffe59a';g.fillText('◆ '+P.v,W-18,26);
+   const f=Math.max(0,Math.min(1,transit?d/TRANSIT_LEN:training?d/TRAIN_LEN:prologue?d/PROLOGUE_LEN:zoneLocal()/zoneLengths[Math.min(stage,7)]));
+   g.fillStyle='#162d3c';g.fillRect(18,34,W-36,3);g.fillStyle='#9bcacb';g.fillRect(18,34,(W-36)*f,3);g.font='700 12px Cinzel,serif';g.fillStyle='#f5d9bf';g.textAlign='center';g.fillText('HULL '+('◆'.repeat(Math.max(0,hull)))+('◇'.repeat(Math.max(0,craft().hp-hull))),W/2,53);
+  }
+  g.textAlign='center';g.fillStyle='#fff3cf';g.font='700 13px Cinzel,serif';
+  g.fillText([fx.shield&&'Shield '+Math.ceil(fx.shield),fx.slow&&'Slow time '+Math.ceil(fx.slow),fx.small&&'Small craft '+Math.ceil(fx.small),fx.tone&&'Tone cannon '+Math.ceil(fx.tone),stage>=4&&surge>0?'Surge '+surge+'/18':''].filter(Boolean).join('   '),W/2,H-65);
+  if(state==='paused'){g.textAlign='center';g.fillText('Hold Z to fly on',W/2,H*.3)}
+  if(state==='ready'||state==='dead'){
+    g.textAlign='center';g.fillStyle='#fff3cf';
+    g.textAlign='center';g.font='700 '+Math.min(52,W/9)+'px Cinzel,serif';
+    g.fillText(state==='dead'?'The ice claims you':'Vril Flight',W/2,H*.3);
+    if(state==='ready'){g.font='700 12px Cinzel,serif';g.fillStyle='#ffe59a';g.fillText('v0.7 · THE THREE SEALS',W/2,H*.3+65)}
+    g.font='22px "Noto Sans Runic",serif';g.fillText('ᚹᚱᛁᛚ',W/2,H*.3-Math.min(52,W/9)-8);
+    g.font='700 16px Cinzel,serif';
+    g.fillText(state==='dead'?'Press to return to the last waystone':'Begin your journey beyond the north wind',W/2,H*.3+36,W-30);
+  }
+  g.shadowBlur=0;
+}
+function loop(t){const dt=Math.min(.033,(t-last)/1000);last=t;if(state==='play')step(dt);if(state==='arrival'&&t-arrivalAt>3200)beginOpening();if(t>noticeUntil)document.getElementById('notice').hidden=true;
+ updateControls();
+ draw(t);requestAnimationFrame(loop)}
+function normalize(o){
+ if(!o||!Array.isArray(o.l)||!Number.isFinite(o.v))throw Error('Invalid save');
+ const pets={};for(const id of Object.keys(PETS))if(o.pets&&o.pets[id]){const p=o.pets[id];pets[id]={name:String(p.name||PETS[id].name).slice(0,20),color:PETS[id].colors.includes(p.color)?p.color:PETS[id].colors[0],level:Math.max(1,Math.min(5,Math.floor(+p.level||1))),trait:['range','power'].includes(p.trait)?p.trait:''}}
+ return {v:Math.max(0,Math.floor(o.v)),l:Array.from({length:4},(_,i)=>Math.min(5,Math.max(0,Math.floor(Number(o.l[i])||0)))),far:Math.min(7,Math.max(0,Math.floor(Number(o.far)||0))),iceCheckpoint:CHECKPOINTS.includes(o.iceCheckpoint)?o.iceCheckpoint:0,secret:!!o.secret,secretPaid:!!o.secretPaid,iceDone:!!o.iceDone,icePaid:!!o.icePaid,gatePaid:!!o.gatePaid,warden:!!o.warden,complete:!!o.complete,lore:Array.isArray(o.lore)?Array.from(new Set(o.lore.filter(n=>Number.isInteger(n)&&n>=0&&n<33&&[5,7].includes(o.version)))):[],runes:Array.isArray(o.runes)?o.runes.filter(r=>INSCRIPTIONS.some(a=>a[1]===r)):[],pets,equipped:pets[o.equipped]?o.equipped:Object.keys(pets)[0]||'',resonancePaid:!!o.resonancePaid,correspondencePaid:!!o.correspondencePaid,heard:!!o.heard,version:7,trainingDone:!!o.trainingDone,originDone:!!o.originDone,laser:!!o.laser,laserLevel:Math.min(5,Math.max(0,Math.floor(+o.laserLevel||0))),field:!!o.field,timePower:!!o.timePower,waystoneTaught:!!o.waystoneTaught,tapeTaught:!!o.tapeTaught,resume:o.resume&&Number.isInteger(o.resume.z)&&o.resume.z>=-3&&o.resume.z<=7&&Number.isFinite(o.resume.cp)?{z:o.resume.z,cp:Math.max(0,Math.min(o.resume.cp,(o.resume.z===-3?TRANSIT_LEN:o.resume.z===-2?TRAIN_LEN:o.resume.z===-1?PROLOGUE_LEN:zoneLengths[o.resume.z])-1500))}:null,bosses:Array.isArray(o.bosses)?o.bosses.filter(i=>Number.isInteger(i)&&i>=-1&&i<=7):[],crafts:Array.from(new Set(['lamp',...(Array.isArray(o.crafts)?o.crafts.filter(x=>CRAFTS[x]):[])])),craft:CRAFTS[o.craft]?o.craft:'lamp',petSlots:Math.max(1,Math.min(3,Math.floor(+o.petSlots||1))),equippedList:Array.isArray(o.equippedList)?o.equippedList.filter(id=>pets[id]).slice(0,Math.max(1,Math.min(3,+o.petSlots||1))):pets[o.equipped]?[o.equipped]:Object.keys(pets).slice(0,1),chladni:!!o.chladni,starGate:!!o.starGate};
+}
+try{P=normalize(JSON.parse(localStorage.getItem(SAVE_KEY))||P)}catch(e){P=normalize(P)}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(P))}catch(e){}}
+function el(tag,txt,fn){const e=document.createElement(tag);e.textContent=txt;if(fn)e.onclick=fn;return e}
+function shop(){
+ const p=document.getElementById('p');p.hidden=false;p.replaceChildren();
+ if(state==='dead')p.append(btn('Retry checkpoint',retry,true));
+ else if(P.resume)p.append(btn('Continue journey',resumeSaved,true));else p.append(btn('Begin journey',originStory,true));
+ p.append(btn('Field journal',()=>journal()),btn('Workshop & worlds',()=>hub()));
+}
+function resumeSaved(){if(P.resume?.z===-3)return startTraining(P.resume.cp,true);if(P.resume?.z===-2)return startTraining(P.resume.cp);if(P.resume?.z===-1)return startBorder(P.resume.cp);if(P.resume)return start(P.resume.z,P.resume.cp,P.resume.z===0&&P.resume.cp===0);originStory()}
+function start(z,cp=0,intro=false){
+ document.getElementById('d').hidden=true;document.getElementById('s').hidden=true;reset();if(musicGain)musicGain.gain.setTargetAtTime(1,ac.currentTime,.5);document.getElementById('cap').hidden=true;if(window.speechSynthesis)speechSynthesis.cancel();audio();stage=z;d=zoneStart(z)+cp;checkpointLocal=cp;iceCheckpoint=cp;gateOpen=false;resonanceDone=z===0&&cp>SONG;secretThisRun=false;hull=craft().hp;
+ P.resume={z,cp};P.laser=true;if(z===0)P.iceCheckpoint=cp;save();
+ const w=wall(Math.floor(d/STEP));y=(w[0]+w[1])/2;fx.guard=2;if(z>=3)fx.shield=6+P.l[0]*3;
+ if(z===4&&cp>6100)seenTutorial.add(6100);if(z===6&&cp>6200)seenTutorial.add(6200);
+ document.getElementById('p').hidden=true;c.focus();state='paused';
+ if(z===0&&intro&&cp===0){state='arrival';arrivalAt=performance.now();announce('A light on the northern horizon…','',4)}
+ else announce(cp?'Checkpoint restored':ZONES[z][0],cp?'Hold to resume':zoneDescription(z),6);
+}
+function startBorder(cp=0){
+ if(window.speechSynthesis)speechSynthesis.cancel();document.getElementById('cap').hidden=true;closeMenu();reset();prologue=true;stage=0;d=cp;checkpointLocal=cp;hull=craft().hp;P.resume={z:-1,cp};P.laser=cp>=850||P.laser;save();audio();state='paused';fx.guard=3;document.getElementById('p').hidden=true;announce('The exclusion zone','Hold Z to rise. Release to descend; X fires.',5);c.focus()
+}
+function retry(){if(training)return startTraining(checkpointLocal,transit);if(prologue)return startBorder(checkpointLocal);start(Math.min(stage,7),checkpointLocal,false)}
+function zoneDescription(z){return ['Avoid the ceiling and floor. Find the gate.','Crosswinds bend your flight. Fire at patrols.','Thorn passages and serpentine swarms.','Time and motion distort near the Warden.','Resonant machines defend the inner halls.','Rising heat and collapsing rock.','Top-down flight: hold Z to steer left, release to steer right. X fires upward.','Altered gravity · final assault.'][z]}
+function hub(back=()=>{closeMenu();shop()}){
+ const box=menuBox('Flight hub');box.append(el('p','Your progress is saved at the last waystone. Upgrades and discovered lore persist.'));
+ const a=el('div','');a.className='actions';a.append(btn('Workshop',()=>sanctum(hub)),btn('Companions',()=>companions(hub)),btn('World map',()=>worlds(hub)),btn('Save / import',saves));box.append(a,btn('Back',back,true))
+}
+function menuBox(title){const box=document.getElementById('s');box.hidden=false;box.replaceChildren(el('h2',title));return box}
+function btn(label,fn,primary=false){const b=el('button',label,fn);if(primary)b.className='primary';return b}
+function closeMenu(){document.getElementById('s').hidden=true;if(musicGain)musicGain.gain.setTargetAtTime(1,ac.currentTime,.5);c.focus()}
+function pauseMenu(){
+ if(!['play','paused'].includes(state))return;save();held=false;fireHeld=false;state='paused';if(window.speechSynthesis?.speaking)speechSynthesis.pause();const box=menuBox('Flight paused');
+ box.append(el('p',(transit?'American passage':training?'Southern Ontario':prologue?'Exclusion zone':ZONES[stage][0])+' · '+flightMeters()+' m · '+(P.lore?.length||0)+'/33 tapes'),btn('Resume flight',closeMenu,true));
+ const row=el('div','');row.className='actions';row.append(btn('Journal',()=>journal(pauseMenu)),btn('Controls',()=>controlsHelp(pauseMenu)),btn('Workshop',()=>sanctum(pauseMenu)),btn('Restart level',()=>training?startTraining(0,transit):prologue?startBorder(0):start(stage,0,stage===0)));box.append(row,btn('Return to title (checkpoint saved)',()=>{save();if(window.speechSynthesis)speechSynthesis.cancel();closeMenu();reset();state='ready';shop()}));
+}
+function controlsHelp(back){const box=menuBox('Flight controls');box.append(el('p','Hold Z (or Space / Up) to climb. Release to descend. Avoid the ceiling and floor. In Atlantis, Z steers left and release steers right.'),el('p','X: hold to fire. C: Merkaba field. V: slow time. B: companion ability. Escape: pause. All five actions are on the same row.'),btn('Back',back,true))}
+function worlds(back=()=>{closeMenu();shop()}){
+ const box=menuBox('World atlas');box.append(el('p','Revisit any unlocked world. Your learned runes, relics and companions remain with you.'));
+ box.append(btn('Prologue · The Seeker’s origin',originStory),btn('Southern Ontario · Test flight',()=>startTraining(0)),btn('American passage',()=>startTraining(0,true)),btn('Northern exclusion zone',()=>startBorder(0)));ZONES.forEach((z,i)=>{const b=btn((i===0?'Ⅰ · ':i===1?'Ⅱ · ':'')+z[0]+(i>P.far?' · sealed':''),()=>start(i,0,i===0));b.disabled=i>P.far;box.append(b)});
+ box.append(btn('Back',back));
+}
+function journal(back=()=>{closeMenu();if(state==='ready'||state==='dead')shop()}){
+ const box=menuBox('Field journal · '+(P.lore?.length||0)+'/33 tapes');
+ const runes=P.runes||[];const a=el('div','');a.className='panel';a.append(el('b','Runic inscriptions'));
+ if(!runes.length)a.append(el('p','Discover the runes carved into the Ice Wall.'));
+ for(const [,r,n,m] of INSCRIPTIONS)if(runes.includes(r))a.append(el('p',r+' · '+n+' — '+m));
+ box.append(a);
+ if(P.heard){const p=el('div','');p.className='panel';p.append(el('b','The Singing Ice · source notes'),el('p','Nicholas Roerich recorded a persistent mysterious sound near Ulan-Davan and a tradition of unsettling vibrations near Shambhala. Kondiain’s 1922 diary excerpt, reproduced by Valery Demin, describes a mysterious cave in the Kola Peninsula; Demin’s later accounts describe fear near a reputed passage. Still later writers proposed infrasound. The surviving diary excerpt does not establish a sound weapon. The chamber is fictional.'));
+ for(const [title,url] of [['Roerich: Shambhala','https://roerich.org/roerich-writings-shambhala.php'],['Roerich: Himalayas — Abode of Light','https://roerich.org/roerich-writings-himalayas-abode-of-light.php'],['Kondiain diary excerpt reproduced by Demin (Russian)','https://www.lib.ru/DEMIN/tajny.txt'],['Demin: Hyperborea (Russian, retrospective account)','https://www.lib.ru/DEMIN/giperborea.txt_with-big-pictures.html'],['Later infrasound hypothesis (Russian; speculative)','https://bez.space/text/infrazvuk-realnaya-opasnost']]){let link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent=title;const line=el('p','');line.append(link);p.append(line)}
+ box.append(p)}
+ const source=el('div','');source.className='panel';source.append(el('b','Historical sources'),el('p','Chladni figures are real standing-wave demonstrations. Die Glocke is an unverified postwar story, not established technology.'));for(const [name,url] of [['Harvard · Chladni plates','https://sciencedemonstrations.fas.harvard.edu/presentations/chladni-plates'],['Exploratorium · Chladni singing','https://www.exploratorium.edu/exhibits/chladni-singing'],['Popular Mechanics · Die Glocke legend','https://www.popularmechanics.com/military/research/a36560537/die-glocke-nazi-bell-conspiracy/']]){const a=el('a',name);a.href=url;a.target='_blank';a.rel='noopener';const l=el('p','');l.append(a);source.append(l)}box.append(source);const list=P.lore||[];if(list.length){box.append(el('h3','Recovered recordings'));[...new Set(list)].sort((a,b)=>a-b).forEach(i=>box.appendChild(el('p',(i+1)+'. '+TAPES[i])))}
+ box.append(btn('Back',back));
+}
+function saves(){
+  const s=document.getElementById('s'),box=document.createElement('textarea'),msg=el('p','V0.7 progress saves separately in this browser. Copy the code to keep a backup or move devices.');
+  box.rows=3;box.style.width='min(420px,90%)';box.placeholder='Save code';s.hidden=false;let sure=false;
+  const reset1=el('button','Start over',()=>{if(!sure){sure=true;reset1.textContent='Tap again to erase everything';return}P=normalize({v:0,l:[0,0,0,0]});best=0;save();try{localStorage.removeItem(BEST_KEY)}catch(e){}reset();state='ready';s.hidden=true;shop()});
+  s.replaceChildren(el('h2','Save and share'),msg,box,
+    el('button','Make my save code',()=>{box.value=btoa(JSON.stringify(P));box.select();try{navigator.clipboard.writeText(box.value).catch(()=>{})}catch(e){}}),
+    el('button','Load this code',()=>{try{const o=JSON.parse(atob(box.value.trim()));P=normalize(o);save();shop();msg.textContent='Loaded.'}catch(e){msg.textContent='That code did not work. Paste the whole thing.'}}),
+    el('p','Share this HTML file with a friend. They can start with their own save. Older save codes can be imported here.'),reset1,el('button','Back',()=>s.hidden=true));
+}
+function sanctum(back=()=>{closeMenu();shop()}){
+ const box=menuBox('Workshop · Sanctum');box.append(el('p','Spend vril on your ship and companions. Your flight remains at its current pause point; exiting to title retains the last checkpoint.'),el('p','◆ '+P.v+' vril'));
+ const a=el('div','');a.className='upgrade-grid';[['Shield','◈','#ffd86b'],['Slow time','◷','#c3a6ff'],['Shrink','◇','#7dffa8'],['Tone cannon','≋','#6fd8ff']].forEach(([n,icon,color],i)=>{const l=P.l[i],cost=15*2**l,b=btn('',()=>{P.v-=cost;P.l[i]++;save();sanctum(back)});b.disabled=l>=5||P.v<cost;upgradeTile(b,icon,color,n,l<5?l+'/5 · '+cost+' vril':'Max');a.append(b)});
+ const lc=25*(1+P.laserLevel),laser=btn('Laser '+P.laserLevel+'/5 · '+lc+' vril',()=>{P.v-=lc;P.laserLevel++;save();sanctum(back)});laser.disabled=P.laserLevel>=5||P.v<lc;upgradeTile(laser,'↯','#a9ffe6','Laser',P.laserLevel+'/5 · '+lc+' vril');a.append(laser);box.append(a);
+ const c=el('div','');c.className='panel';c.append(el('b','Craft hangar'));for(const [id,conf] of Object.entries(CRAFTS)){const b=btn(conf.name+(P.craft===id?' · equipped':P.crafts.includes(id)?' · equip':' · locked'),()=>{P.craft=id;hull=Math.min(hull,craft().hp);save();sanctum(back)});b.disabled=!P.crafts.includes(id)||P.craft===id;c.append(el('p',conf.desc),b)}box.append(c);
+ const row=el('div','');row.className='actions';row.append(btn('Companions',()=>companions(()=>sanctum(back))),btn('Planetary table',()=>correspondences(()=>sanctum(back))),btn('Back',back,true));box.append(row);
+}
+let musicGain;
+function tone(f,when,len,vol,attack=.02,music=false){
+  if(!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),a=ac.createGain();
+  o.frequency.value=f;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(vol,t+attack);a.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(a);a.connect(music&&musicGain?musicGain:out);o.start(t);o.stop(t+len);
+}
+function audio(){
+  if(ac){ac.resume();return}
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  ac=new A();out=ac.createGain();out.gain.value=mute?0:.7;const master=ac.createGain();master.connect(ac.destination);out.connect(master);musicGain=ac.createGain();musicGain.gain.value=1;musicGain.connect(out);
+  const dl=ac.createDelay(1),fb=ac.createGain();dl.delayTime.value=.47;fb.gain.value=.45;out.connect(dl);dl.connect(fb);fb.connect(dl);fb.connect(master);
+  let n=0;const chords=[[155.6,233.1,349.2],[130.8,196,311.1],[103.8,207.7,311.1],[116.5,174.6,293.7]],bells=[622,699,784,932,1047,1245];
+  const beat=()=>{if(ac.state!=='running'||state==='resonance')return;if(n%4===0)chords[n/4%4].forEach((f,i)=>{tone(f,i*.3,11,.06,3,true);tone(f*1.004,i*.3,11,.04,4,true)});if(Math.random()<.65)tone(bells[Math.random()*6|0],Math.random(),4,.035,.05,true);n++};
+  setTimeout(beat,100);setInterval(beat,2000);
+}
+let mute=false;
+function voice(text,pitch=1){if(mute||!window.speechSynthesis||state==='play'&&capLeft>0&&speechSynthesis.speaking)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.pitch=pitch;u.rate=.88;u.volume=.7;speechSynthesis.speak(u)}catch(e){}}
+
+document.getElementById('m').onclick=e=>{mute=!mute;audio();if(out)out.gain.value=mute?0:.7;if(mute&&window.speechSynthesis)speechSynthesis.cancel();e.target.textContent=mute?'Sound off':'Sound on';e.target.blur()};
+document.addEventListener('visibilitychange',()=>{save();if(ac)document.hidden?ac.suspend():ac.resume()});
+const TAPES=[
+ 'Project Lamp. A forgotten forum called vril the force described in Bulwer-Lytton’s 1871 novel The Coming Race. The machine built from those plans is entirely fictional.',
+ 'The Greeks imagined Hyperborea beyond Boreas, the north wind, a land associated with Apollo.',
+ 'In the account of Herodotus, sacred offerings said to come from Hyperborea travelled through many hands to Delos.',
+ 'An inscription calls ice Isa. A second names the sun Sowilo. The last commemorates day, Dagaz.',
+ 'The aurora is no oracle. Yet men who watched it from the ice gave its movement a thousand names.',
+ 'A white stag stands beneath the polar lights. In the old stories its antlers carry branches of the sky.',
+ 'A wind can lift a thing without moving its wings. The tundra accepts the navigator who reads the snow.',
+ 'The lost northern passage was once imagined by adherents of the hollow Earth hypothesis. These maps belonged to speculation, not established geography.',
+ 'At Lake Seydozero, Kondiain recorded a strange cave in 1922. Later writers attributed fear at the threshold to acoustic effects; that explanation remains unverified.',
+ 'Four rivers flow out of Eden in Genesis. The garden of this world remembers their source.',
+ 'Fruit, serpent, exile. A symbol can acquire a second life in every language that inherits it.',
+ 'The ophidian keeper Vessk calls shedding a skin the first art of renewal.',
+ 'The Tree of Life is a map of relationships, not a road that can be measured in miles.',
+ 'Roerich recorded stories of a hidden boundary in Shambhala and of mysterious sounds in the mountains near Ulan-Davan.',
+ 'The Kalachakra tradition uses cycles of time as part of a complex Buddhist system. The clockwork in this valley is a fictional interpretation.',
+ 'The Warden keeps a perpetual hour. Its prison is maintained by things which return to their starting point.',
+ 'Noctua sees the movement of the stars while men sleep. The night has its own language.',
+ 'In 1787 Ernst Chladni used sand on vibrating plates to reveal nodal patterns.',
+ 'Where a plate moves strongly, grains scatter. Where movement is minimal, grains accumulate. The figures reveal standing waves.',
+ 'A chord of C, E, G and B carries an unresolved light: the major seventh.',
+ 'Agartha belongs to modern esoteric stories of hidden underground realms. The crystal halls are imagined.',
+ 'Mu emerged in modern lost-continent literature. Its place in this journey is mythic rather than archaeological.',
+ 'The sea collects every city. Beneath its surface a ruin has no need for its former kings.',
+ 'The Bell of Echoes takes its name from Die Glocke, an unsubstantiated postwar legend popularized by Igor Witkowski. The weapon here is fictional.',
+ 'A rotating geometry is not proof of antigravity. The Mu engine belongs to our invented world.',
+ 'Plato describes Atlantis in Timaeus and Critias, a narrative of a powerful island that fell.',
+ 'Agrippa’s occult correspondences associate gold with the Sun, silver with the Moon and iron with Mars.',
+ 'A star tetrahedron becomes a shield in this world. Its power is the Seeker’s imagined invention.',
+ 'The Atlantean machine repeats every instruction long after the people who wrote them have vanished.',
+ 'The stars are the old clock. Their apparent turning has guided navigators for millennia.',
+ 'A light that travels a great distance has already become a message from the past.',
+ 'The Archon wears the shape of a thought that has forgotten its origin.',
+ 'A journey is measured in the distance travelled and in what returns with the traveller. The last cassette is still turning.'
+];
+const ZONES=[['The Ice Wall','#0b1030','#1d5560','#a9d3e2','#1f5a78'],['The Deep Tundra','#232a4d','#b9798a','#dfe6ee','#55627e'],['The Garden of Eden','#1d5a6b','#f2c879','#4f8a54','#e8f5b0'],['Shangri-La','#4a3a78','#f0a98c','#8a6a78','#ffe1b0'],['Agartha','#1a0d24','#b06a2c','#5a3a2c','#ffcf6e'],['Mu','#0e4a63','#ff9e6b','#7d8f72','#f4ecc8'],['Atlantis','#021a3a','#0f7f86','#2f6f6a','#f1d489'],['The Far Galaxies','#02020c','#2b1250','#4b4478','#c9bfff']];
+let hide;
+function play(i){
+  if(!Number.isInteger(i)||i<0||i>=TAPES.length)return;const text=TAPES[i];P.lore=P.lore||[];if(!P.lore.includes(i))P.lore.push(i);save();tone(110,0,.3,.12);
+  const c=document.getElementById('cap');c.textContent='Cassette '+(i+1)+' / 33 · '+text;c.hidden=false;clearTimeout(hide);capLeft=20;
+  if(!mute&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=.82;u.pitch=.85;u.volume=.9;speechSynthesis.speak(u)}
+}
+const cap=document.createElement('div');cap.id='cap';cap.hidden=true;cap.style.cssText='position:fixed;left:8%;right:8%;top:calc(90px + env(safe-area-inset-top,0px));text-align:center;color:#fff3cf;text-shadow:0 0 8px #000,0 0 4px #000;pointer-events:none';document.body.appendChild(cap);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&window.speechSynthesis?.speaking)speechSynthesis.pause()});
+const svg=b=>'<svg viewBox="0 0 100 100">'+b+'</svg>';
+const WHO={
+ s:['The Seeker',1,svg('<defs><linearGradient id="skin" x2="1" y2="1"><stop stop-color="#fff4e7"/><stop offset="1" stop-color="#e5c4ab"/></linearGradient></defs><rect width="100" height="100" rx="7" fill="#183244"/><path d="M13 100Q18 74 39 72H61Q85 75 89 100" fill="#657d91"/><path d="M42 69H58V82L50 88 42 82Z" fill="#ead1b9"/><ellipse cx="50" cy="48" rx="26" ry="30" fill="url(#skin)"/><path d="M23 45Q15 9 48 9Q79 5 80 39L68 32 65 24 51 35 54 22 35 38 23 45Z" fill="#e9cd86"/><path d="M21 38Q29 15 48 16M31 34L48 17M58 12Q73 19 77 34" stroke="#f7e4af" stroke-width="3" fill="none"/><g fill="#b8dce8" fill-opacity=".3" stroke="#263848" stroke-width="3"><rect x="27" y="43" width="20" height="15" rx="3"/><rect x="53" y="43" width="20" height="15" rx="3"/><path d="M47 49H53M27 47L21 45M73 47L79 45"/></g><g fill="#678b9b"><circle cx="38" cy="50" r="3"/><circle cx="62" cy="50" r="3"/></g><path d="M46 62L51 64M42 70Q50 74 58 69" stroke="#997c72" stroke-width="1.5" fill="none"/><path d="M28 82L44 95 50 87 56 95 72 82" stroke="#bdd2d9" fill="none" stroke-width="2"/>')],
+ n:['Aelin of the North',1.4,svg('<path d="M50 30L22 4M35 17L36 2M50 30L78 4M65 17L64 2" stroke="#e6c778" stroke-width="4"/><ellipse cx="50" cy="54" rx="22" ry="28" fill="#cfe8ff"/><path d="M28 50q22-36 44 0l8 45h-14V50L34 50v45H20z" fill="#f4f7ff"/><path d="M38 55h8M54 55h8M43 70h14" stroke="#23406b" stroke-width="3"/>')],
+ a:['The Archon',.4,svg('<path d="M50 4L86 40 70 96H30L14 40z" fill="#9a93a8"/><ellipse cx="50" cy="44" rx="22" ry="11" fill="#111"/><circle cx="50" cy="44" r="6" fill="#ff4d5e"/>')],
+ r:['Vessk the Scaled',.6,svg('<path d="M50 8q38 8 34 40L64 92H36L16 48Q12 16 50 8z" fill="#3f7a4a"/><g fill="#ffd84a"><ellipse cx="34" cy="42" rx="11" ry="7"/><ellipse cx="66" cy="42" rx="11" ry="7"/></g><path d="M34 36v12M66 36v12M36 74q14 8 28 0" stroke="#111" stroke-width="4" fill="none"/>')]};
+Object.assign(WHO,{f:['Pip the Snow Fox',1.8,svg('<path d="M15 12l20 22h30l20-22 2 42-37 38-37-38z" fill="#ffb066"/><path d="M50 92L25 62h50z" fill="#fff"/><g fill="#111"><circle cx="35" cy="52" r="5"/><circle cx="65" cy="52" r="5"/><circle cx="50" cy="86" r="6"/></g>')],
+ o:['Noctua the Owl',.9,svg('<ellipse cx="50" cy="55" rx="36" ry="42" fill="#8d7bbd"/><g fill="#ffe59a"><circle cx="35" cy="44" r="15"/><circle cx="65" cy="44" r="15"/></g><g fill="#111"><circle cx="35" cy="44" r="6"/><circle cx="65" cy="44" r="6"/></g><path d="M43 58h14L50 72z" fill="#e6a13c"/>')]});
+WHO.x=['Nix the Crystal Salamander',1.2,svg('<rect width="100" height="100" rx="7" fill="#123444"/><path d="M13 67Q-1 36 28 43Q43 46 46 53L69 40Q89 42 92 55Q89 72 71 73L41 65Q29 80 20 84" fill="#71c8af" stroke="#c4f1d0" stroke-width="3"/><path d="M35 52L43 28 50 52 58 23 67 47" fill="#a6efe2" stroke="#e2ffe9" stroke-width="2"/><path d="M39 64L34 83 23 80M67 69L77 84 88 81" fill="none" stroke="#71c8af" stroke-width="5"/><ellipse cx="77" cy="53" rx="4" ry="5" fill="#102736"/>')];
+const TALK=[
+ ['n:The northern seal has opened. The poets called this country Hyperborea. The name survived; the road was forgotten.','s:Then why did the Sentinel fight me?','n:It guards the passage against anything that cannot learn. There is a living creature under the ridge. Follow its tracks.'],
+ ['r:I am Vessk. The hunters of the Tundra drove my kind into the roots of this garden.','s:I can see the marks on your scales.','r:The serpent has three seals. The first is visible when it sings. The next will demand that you move. Take my warning as payment for breaking the ice.'],
+ ['n:You heard the garden’s song. In the monastery ahead, the monks measured a breath against the turning of the stars.','s:The clock in my cockpit has stopped.','n:The Warden bends time. Its gold missiles carry the charge of its own seal. Strike one in flight.'],
+ ['a:You hurt my Warden. I only offered you rest.','s:You offered me forgetting.','a:You are tired. Stay. No one will ever ask anything of you again.','s:It does sound nice...','s:It does. That is why we are leaving.'],
+ ['n:Here is the deepest hall. Look in the still water.','s:That is the Archon. It has my face.','n:It was built from every time you said, not yet.','s:Then I cannot destroy it.','n:No, Seeker. You can only outgrow it.'],
+ ['o:You carry the lamp now. It was never hers to give.','s:I thought finding it would feel louder.','o:Treasures are quiet. Now comes the harder part. Someone is waiting to hear of this.'],
+ ['r:Atlantis. My people fell here too.','s:You were one of them?','r:We wanted the light without the listening. ...May I follow a while?','s:Stay close. No tricks.','r:Hsss. Agreed.'],
+ ['n:The stars. You could remain here, among the finished.','s:My friends are down there, still in the dark.','n:And what will you bring them?','s:Not answers. A way to begin.','n:Then you are Hyperborean. Go home, and go round again.']];
+const WIN=['a:Impossible. You did not look away.','s:I wanted to.','o:And still you did not. That is the whole of courage.'];
+let lines,li,opened;
+function speak(a,cb=null){afterDialogue=cb;state='talk';held=false;fireHeld=false;lines=a;li=0;document.getElementById('notice').hidden=true;say()}
+function talk(z){P.far=Math.max(P.far||0,Math.min(7,z+1));save();speak(TALK[z])}
+function say(){
+  const [k,text]=lines[li].split(/:(.*)/),[name,pitch,art]=WHO[k],box=document.getElementById('d');opened=performance.now();box.hidden=false;document.getElementById('cap').hidden=true;
+  box.innerHTML=art+'<div><b>'+name+'</b><p>'+text+'</p></div>';
+  const next=el('button','Next',()=>{if(performance.now()-opened<600)return;if(++li<lines.length)return say();box.hidden=true;if(window.speechSynthesis)speechSynthesis.cancel();if(ending){finishGame();return}const cb=afterDialogue;afterDialogue=null;if(cb){cb();return}state='paused';c.focus()});box.lastChild.appendChild(next);setTimeout(()=>next.focus(),650);
+  if(!mute&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.pitch=pitch;u.rate=.9;speechSynthesis.speak(u)}
+}
+function iceAtmosphere(w,t){
+ // Deep glacial facets and slow polar dust, layered behind the foreground.
+ g.save();g.globalAlpha=.42;
+ for(let i=0;i<46;i++){const x=((i*131.77-d*.065)%w+w)%w,y=(i*79.4)%600;g.fillStyle=i%7===0?'#b6eddc':'#c4d8ed';g.fillRect(x,y,i%7===0?2:1,i%7===0?2:1)}
+ for(let layer=0;layer<3;layer++){const shift=d*(.05+layer*.055),spacing=105+layer*40;const grad=g.createLinearGradient(0,220,0,600);grad.addColorStop(0,['#486480','#28475e','#1b354c'][layer]);grad.addColorStop(1,['#253d59','#1b3549','#102737'][layer]);g.fillStyle=grad;g.beginPath();g.moveTo(-spacing,600);for(let i=Math.floor(shift/spacing)-2;i<Math.floor((shift+w)/spacing)+3;i++){let xx=i*spacing-shift,yy=260+layer*24+rand(i+10000,layer)*210;g.lineTo(xx,yy);g.lineTo(xx+spacing*.36,yy+25+rand(i+300,layer)*55)}g.lineTo(w+spacing,600);g.closePath();g.fill()}
+ for(let i=0;i<115;i++){const xx=((i*231.1-d*.035+t*.009)%w+w)%w,yy=(i*73.73+t*.003)%600;g.fillStyle=i%8===0?'#9fdedb55':'#bedce332';g.fillRect(xx,yy,1+i%2,1+i%2)}
+ // Translucent auroral curtains move independently of the ship.
+ g.globalAlpha=1;
+ for(let j=0;j<3;j++){const base=102+j*58,grad=g.createLinearGradient(0,base-60,0,base+95);grad.addColorStop(0,'rgba(76,230,205,0)');grad.addColorStop(.36,j===2?'rgba(178,118,254,.11)':'rgba(92,238,204,.15)');grad.addColorStop(.75,'rgba(95,160,221,.04)');grad.addColorStop(1,'rgba(95,160,221,0)');g.fillStyle=grad;g.beginPath();
+ for(let xx=0;xx<=w+25;xx+=25){const yy=base+Math.sin(xx*.009+t*.00024+j*2+d*.0005)*26;xx?g.lineTo(xx,yy):g.moveTo(xx,yy)}
+ for(let xx=w+25;xx>=0;xx-=25){g.lineTo(xx,base+88+Math.sin(xx*.009+t*.00024+j*2+d*.0005)*26)}g.closePath();g.fill()}
+ g.restore();
+}
+function drawAelin(w,t){
+ const x=w*.65,b=305,phase=Math.min(1,Math.max(.12,(t-arrivalAt)/1800));
+ g.save();g.translate(x,b);g.globalAlpha=phase*.85;g.shadowColor='#aef8de';g.shadowBlur=35;g.strokeStyle='#b4eddf';g.fillStyle='#b9dce6';g.lineWidth=2;
+ g.beginPath();g.ellipse(0,-76,27,35,0,0,7);g.fill();
+ const robe=g.createLinearGradient(-83,0,83,0);robe.addColorStop(0,'#5b9fa0');robe.addColorStop(.5,'#d2eee6');robe.addColorStop(1,'#52838e');g.fillStyle=robe;g.beginPath();g.moveTo(-22,-45);g.quadraticCurveTo(-70,-20,-83,74);g.lineTo(83,74);g.quadraticCurveTo(70,-20,22,-45);g.closePath();g.fill();
+ g.shadowBlur=0;g.strokeStyle='#d5f7e8';g.lineWidth=2;for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(i*7,-46);g.quadraticCurveTo(i*10,8,i*19,74);g.stroke()}
+ g.fillStyle='#e0f7e5';g.beginPath();g.moveTo(0,-30);g.lineTo(11,-17);g.lineTo(0,-4);g.lineTo(-11,-17);g.closePath();g.fill();g.strokeStyle='#eef8c3';g.beginPath();g.arc(0,-17,16,0,7);g.stroke();
+ g.strokeStyle='#d3eddf';g.beginPath();g.moveTo(-28,-120);g.lineTo(-55,-125);g.moveTo(28,-120);g.lineTo(55,-125);g.moveTo(-42,-139);g.lineTo(-60,-147);g.moveTo(42,-139);g.lineTo(60,-147);g.stroke();
+ g.beginPath();g.moveTo(-16,-104);g.lineTo(-42,-137);g.lineTo(-44,-158);g.moveTo(16,-104);g.lineTo(42,-137);g.lineTo(44,-158);g.stroke();g.shadowBlur=0;g.fillStyle='#162b45';g.fillRect(-14,-81,10,3);g.fillRect(4,-81,10,3);g.globalAlpha=phase*.2;g.strokeStyle='#c6fdea';for(let i=0;i<7;i++){g.beginPath();g.ellipse(0,0,50+i*14,130+i*8,0,0,7);g.stroke()}g.restore();
+}
+function drawPetSprite(x,y,t,id=P.equipped){
+ const p=getPet(id);if(!p)return;g.save();g.translate(x,y+Math.sin(t/280)*6);g.fillStyle=p.color;g.shadowColor=p.color;g.shadowBlur=9;g.beginPath();
+ if(id==='pip'){g.moveTo(-12,-5);g.lineTo(-11,-17);g.lineTo(-3,-9);g.lineTo(7,-9);g.lineTo(13,-17);g.lineTo(14,-4);g.quadraticCurveTo(16,6,0,12);g.quadraticCurveTo(-17,4,-12,-5);g.moveTo(-7,5);g.quadraticCurveTo(-30,13,-24,-9);g.quadraticCurveTo(-12,-5,-7,5)}
+ else if(id==='owl'){g.ellipse(0,0,10,13,0,0,7);g.moveTo(-7,1);g.lineTo(-23,-9+Math.sin(t/100)*6);g.lineTo(-9,9);g.moveTo(7,1);g.lineTo(23,-9+Math.sin(t/100)*6);g.lineTo(9,9)}
+ else{g.ellipse(0,0,14,6,0,0,7);g.moveTo(-9,0);g.quadraticCurveTo(-26,-12,-30,3);g.lineTo(-14,4)}
+ g.fill();g.shadowBlur=0;g.fillStyle='#12283b';g.fillRect(-4,-3,2,3);g.fillRect(3,-3,2,3);g.restore()
+}
+function drawIce(camera,t){
+ const vw=W/s;
+ // Facets cling to the ice walls. Distinct geometry is readable by silhouette.
+ for(let i=Math.floor(camera/110)-1;i<Math.floor((camera+vw)/110)+2;i++){
+ const xx=i*110-camera,b=iceBounds(i*110);g.fillStyle='rgba(173,224,234,.14)';g.beginPath();g.moveTo(xx,b[0]);g.lineTo(xx+45,b[0]-55);g.lineTo(xx+90,b[0]);g.closePath();g.fill();g.beginPath();g.moveTo(xx,b[1]);g.lineTo(xx+32,b[1]+45);g.lineTo(xx+100,b[1]);g.closePath();g.fill()}
+ const x=SHELF.x-camera;g.fillStyle='#416f82';g.strokeStyle='#b8e1e7';g.lineWidth=2;
+ g.beginPath();g.moveTo(x-SHELF.w/2,SHELF.y);g.lineTo(x-SHELF.w/2+42,SHELF.y-11);g.lineTo(x+SHELF.w/2-30,SHELF.y-11);g.lineTo(x+SHELF.w/2,SHELF.y);g.lineTo(x+SHELF.w/2-40,SHELF.y+11);g.lineTo(x-SHELF.w/2+26,SHELF.y+11);g.closePath();g.fill();g.stroke();
+ if(!secretThisRun){const a=SHELF.x-camera,b=125;g.save();g.translate(a,b);g.strokeStyle='#ffe59a';g.fillStyle='#e6c778';g.shadowColor='#ffe59a';g.shadowBlur=22+Math.sin(t/200)*5;g.beginPath();g.moveTo(0,-27);g.lineTo(19,0);g.lineTo(0,27);g.lineTo(-19,0);g.closePath();g.fill();g.stroke();g.restore()}
+ // Tutorial signs are carved into rock away from the flight route.
+ if(!['ready','arrival'].includes(state))for(const [at,title,detail] of [[580,'HOLD TO RISE','Z · SPACE · TOUCH'],[1550,'RELEASE TO DESCEND','Short taps keep you level'],[4050,'VRIL','Golden motes'],[6100,'SOLID ICE','Avoid ceiling and floor'],[10000,'SHIELD','One collision'],[11500,'THE SINGING ICE','Listen'],[21180,'FINAL TEST','Remember']]){
+  const a=at-camera,b=iceBounds(at)[0]+42;g.fillStyle='#e2e9e5';g.font='700 17px Cinzel,serif';g.fillText(title,a,b);g.fillStyle='#b6d8dc';g.font='13px Georgia,serif';g.fillText(detail,a,b+22)
+ }
+ for(const [at,r,name,meaning] of INSCRIPTIONS){
+  const a=at-camera,b=iceBounds(at)[0]+53;g.fillStyle='#17384c';g.strokeStyle='#dbc48b';g.lineWidth=2;g.fillRect(a-45,b-42,90,90);g.strokeRect(a-45,b-42,90,90);g.fillStyle='#ffe6ac';g.font='36px "Noto Sans Runic",serif';g.fillText(r,a,b-5);g.font='14px Cinzel,serif';g.fillText(name+' · '+meaning,a,b+28)
+ }
+ // Waystones: tall cyan beacons, completely distinct from floating gold motes.
+ for(const at of CHECKPOINTS){const a=at-camera,b=iceBounds(at)[1]-10;g.fillStyle='#17394b';g.strokeStyle='#75e0d0';g.lineWidth=3;g.beginPath();g.moveTo(a-26,b);g.lineTo(a-17,b-98);g.lineTo(a,b-119);g.lineTo(a+17,b-98);g.lineTo(a+26,b);g.closePath();g.fill();g.stroke();g.fillStyle='#a6ffee';g.shadowColor='#78e3dc';g.shadowBlur=18;g.beginPath();g.arc(a,b-79,10,0,7);g.fill();g.shadowBlur=0;g.font='12px Cinzel,serif';g.fillText('WAYSTONE',a,b-135);if(iceCheckpoint>=at)g.fillText('SAVED',a,b-151)}
+ if(!P.pets?.pip&&DEN<ICE_END){const a=DEN-camera,b=iceBounds(DEN)[1]-35;g.fillStyle='#102c3b';g.beginPath();g.ellipse(a,b,64,46,0,Math.PI,0);g.fill();g.fillStyle='#f5d9bd';g.beginPath();g.ellipse(a,b-12,16,10,0,0,7);g.fill();g.fillStyle='#e1c395';g.font='12px Cinzel,serif';g.fillText('SHELTER',a,b-60)}
+ const sx=SONG-camera;g.strokeStyle='#b6a1e3';g.lineWidth=2;g.globalAlpha=resonanceDone?.18:.55;for(let i=0;i<4;i++){const pulse=resonanceDone?0:(t/20+i*18)%72;g.beginPath();g.ellipse(sx,300,14+i*18+pulse*.4,180+i*18+pulse*.4,0,0,7);g.stroke()}g.globalAlpha=1;if(!resonanceDone){g.fillStyle='#d3c2fb';g.font='14px Cinzel,serif';g.fillText('ECHO CHAMBER',sx,98)}
+ const a=GATE-camera;if(a>-160&&a<vw+160){
+ g.save();g.translate(a,0);const gradient=g.createLinearGradient(-74,0,74,0);gradient.addColorStop(0,'#28434e');gradient.addColorStop(.3,'#6d9295');gradient.addColorStop(.5,'#304c58');gradient.addColorStop(.75,'#749296');gradient.addColorStop(1,'#2b4653');
+ const arch=(w,top)=>{g.beginPath();g.moveTo(-w,535);g.lineTo(-w,158);g.quadraticCurveTo(-w,top,0,top-15);g.quadraticCurveTo(w,top,w,158);g.lineTo(w,535)};
+ arch(67,75);g.fillStyle=gradient;g.fill();g.strokeStyle='#afc8c5';g.lineWidth=3;g.stroke();
+ arch(40,104);g.fillStyle=gateOpen?'#6bbca244':'#081b2bdc';g.fill();g.strokeStyle=gateOpen?'#a8ffd2':'#d3b974';g.shadowColor=gateOpen?'#b0ffd8':'#bca06d';g.shadowBlur=13;g.lineWidth=3;g.stroke();g.shadowBlur=0;
+ g.fillStyle='#ad9565';g.fillRect(-78,524,32,11);g.fillRect(46,524,32,11);
+ g.fillStyle='#d3c9a6';g.font='18px "Noto Sans Runic",serif';for(let i=0;i<7;i++){g.fillText(['ᛁ','ᚱ','ᚠ','ᛋ','ᛟ','ᛞ','ᛉ'][i],-54,199+i*42);g.fillText(['ᛞ','ᛉ','ᛟ','ᛁ','ᚱ','ᚠ','ᛋ'][i],54,199+i*42)}
+ if(!gateOpen){const glow=g.createRadialGradient(0,300,3,0,300,65);glow.addColorStop(0,'#e7cd8c5c');glow.addColorStop(1,'#e7cd8c00');g.fillStyle=glow;g.fillRect(-40,180,80,240);g.strokeStyle='#e6cb9766';g.lineWidth=1;g.beginPath();g.arc(0,300,28,0,7);g.stroke();g.font='31px "Noto Sans Runic",serif';g.fillStyle='#ffe59a';g.fillText('ᛟ',0,300)}
+ else{g.strokeStyle='#c5ffe488';for(let i=0;i<4;i++){g.beginPath();g.ellipse(0,300,(t/60+i*13)%40,150,0,0,7);g.stroke()}}
+ g.restore()
+}
+ // Warm light beyond the gate, followed by a quiet scenic exit.
+ if(d>GATE-500){const ex=ICE_END-camera,glow=g.createRadialGradient(ex,300,20,ex,300,310);glow.addColorStop(0,'#f7df9866');glow.addColorStop(1,'#f7df9800');g.fillStyle=glow;g.fillRect(ex-310,0,620,600)}
+}
+function openGate(){
+ state='gate';held=false;fireHeld=false;document.getElementById('cap').hidden=true;if(window.speechSynthesis)speechSynthesis.cancel();
+ const box=document.getElementById('s');box.hidden=false;box.replaceChildren();
+ const icon=el('div','ᛟ');icon.className='gate-icon';
+ const slots=el('div','◇ ◇ ◇');slots.className='slots';
+ const hint=el('p','Choose the three learned runes. If you forgot them, consult the journal.');hint.className='detail';
+ const msg=el('p','Choose three runes in the order of the riddle.');msg.setAttribute('aria-live','polite');
+ const grid=el('div','');grid.className='rune-grid';let seq=[];
+ const refresh=()=>slots.textContent=[0,1,2].map(i=>seq[i]||'◇').join(' ');
+ for(const [r,name,meaning] of RUNES){
+  const b=el('button','',()=>{if(seq.length===3)seq=[];seq.push(r);tone(350+RUNES.findIndex(a=>a[0]===r)*75,0,.7,.08);refresh();
+   if(seq.length===3){
+    if(seq.join('')==='ᛁᛋᛞ'){msg.textContent='The gate awakens. The northern sun is yours.';gateOpen=true;icon.textContent='ᛋ';grid.querySelectorAll('button').forEach(b=>b.disabled=true);clear.disabled=true;go.hidden=false;if(!P.gatePaid){P.gatePaid=true;award(25)}save();[523,659,784].forEach((f,i)=>tone(f,i*.2,1.6,.1));go.focus()}
+    else msg.textContent='The stone remains silent. Try again.';
+   }else msg.textContent='Choose the next rune.';
+  });
+  b.className='rune-key';b.append(Object.assign(document.createElement('span'),{textContent:r}),document.createTextNode(name));grid.appendChild(b);
+ }
+ const clear=el('button','Clear inscription',()=>{seq=[];refresh();msg.textContent='Choose three runes in the order of the riddle.'});
+ const go=el('button','Pass through the gate',()=>{box.hidden=true;state='paused';v=0;fx.guard=2;c.focus();announce('The Northern Gate is open','Hold to fly toward the dawn',5)});go.hidden=true;
+ box.append(icon,el('h2','The Northern Gate'),el('p','“From the stillness of ice, the sun arises, and a new day is born.”'),hint,slots,grid,msg,go);
+ const actions=el('div','');actions.className='actions';actions.append(clear,btn('Review runes',()=>{if(!gateOpen)journal(openGate);else {closeMenu();state='paused'}}),btn('Replay inscriptions',()=>start(0,11000)));box.append(actions);grid.firstChild.focus();
+}
+function finishIce(){
+ state='chapter';held=false;fireHeld=false;recordBest();P.iceDone=true;P.far=Math.max(1,P.far);P.iceCheckpoint=0;P.resume={z:1,cp:0};if(!P.icePaid){P.icePaid=true;award(40)}save();
+ const box=menuBox('The Ice Wall crossed');finishEmblem(box,0);box.append(el('p','The northern light opens onto a sea of snow. A fox waits on a stone beyond the gate.'),el('p','Progress saved · Deep Tundra unlocked'),btn('Continue to the Deep Tundra',()=>transitionMap(0,1,()=>{start(1,0);speak(TALK[0],!P.pets.pip?()=>encounterPet('pip'):()=>{state='paused';c.focus()})}),true));const row=el('div','');row.className='actions';row.append(btn('Workshop',()=>sanctum(finishIce)),btn('Journal',()=>journal(finishIce)));box.append(row)
+}
+function finishZone(){
+ const finished=stage;state='chapter';held=false;fireHeld=false;enemyShots=[];enemies=[];recordBest();
+ if(stage===7){finishGame();return}
+ P.far=Math.max(P.far,stage+1);P.resume={z:stage+1,cp:0};save();const box=menuBox(ZONES[finished][0]+' cleared');finishEmblem(box,finished);
+ box.append(el('p',WRAPS[finished]),el('p','Guardian defeated · checkpoint saved'),btn('Continue to '+ZONES[finished+1][0],()=>transitionMap(finished,finished+1,()=>{start(finished+1,0);const reward=finished===3&&!P.pets.owl?()=>encounterPet('owl'):finished===6&&!P.pets.nix?()=>encounterPet('nix'):null;speak(TALK[finished],()=>{if(reward){reward();return}state='paused';announce(ZONES[stage][0],zoneDescription(stage),6);voice(zoneDescription(stage));c.focus()})}),true));
+ const row=el('div','');row.className='actions';row.append(btn('Workshop',()=>sanctum(finishZone)),btn('Journal',()=>journal(finishZone)));box.append(row);
+}
+function finishGame(){
+ state='complete';held=false;P.complete=true;P.resume=null;save();recordBest();
+ const box=document.getElementById('s');box.hidden=false;const icon=el('div','ᛞ');icon.className='gate-icon';
+ chapterSound(7);box.replaceChildren(icon,el('h2','The Great Return'),el('p','The north was never merely a place. The Seeker returns carrying the knowledge of the threshold.'),el('p','All eight worlds traversed · Journey complete'),el('button','Begin a new flight',()=>{box.hidden=true;start(0)}),el('button','Return to Sanctum',()=>{box.hidden=true;reset();state='ready';shop();sanctum()}));box.querySelector('button').focus();
+}
+function beginOpening(){
+ if(state!=='arrival')return;
+ speak(['s:The radar is dead. Something is moving in the aurora.',
+ 'n:The north wind has a name. The Greeks called it Boreas. The country beyond it was sacred to Apollo.',
+ 's:A recording on the schematic said the same thing. Who are you?',
+ 'n:Aelin. You have crossed the outer watch. The ice itself is the next boundary.',
+ 's:What is waiting beyond it?',
+ 'n:Three names are cut into the stone. Read them in order. You will need them at the gate.'],()=>{state='paused';fx.guard=3;announce('The Ice Wall','Hold Z to rise. Release to descend. Avoid the ceiling and floor.',7);c.focus()});
+}
+function originStory(){
+ audio();state='origin';held=false;fireHeld=false;document.getElementById('p').hidden=true;
+ let i=0,assembled=new Set(),opened=false;
+ const scenes=[
+  ['Woodstock, Ontario · 02:13','The Seeker returns to a cold apartment. His boots are wet from the parking lot. The same alarm is set for six hours from now.','I used to draw worlds in my notebooks. When did I stop?', 'room'],
+  ['The last bus home','Outside the window, the highway lights pass like beads on a string. A notification: an old forum mirror has been restored. He remembers a thread he saved years ago.','If I close this tab tonight, I know exactly what tomorrow looks like.', 'bus'],
+  ['The archive · Project Lamp','An unsigned schematic references The Coming Race (1871), the old Vril myth, and figures of standing waves. A note reads: “First test above freshwater. Keep away from the northern stations.” The plans belong to the game’s fictional world.','Someone left a way out. Maybe I can find out why.', 'plan'],
+  ['Six weeks later · The garage','Three failed prototypes lie on the bench. The rent is due; his fingertips are burned. The final chamber hums. Fit the fictional modules to finish the prototype.','Come on, Lamp. One more time.', 'build'],
+  ['The first lift','The craft rises six inches from the concrete. The tools tremble. He looks at a photograph of himself as a child beside Lake Erie. The phone lights up with another shift reminder.','I am going to see how far I can go.', 'lift'],
+  ['Dawn · Lake Erie','A test flight across the Great Lakes will teach him what the ship can do. The northern route is still a pencil line on the map.','First, let’s see if she can fly.', 'lake']
+ ];
+ function render(){const [title,copy,line,art]=scenes[i],box=menuBox(title),panel=el('div','');panel.className='origin';const picture=el('div','');picture.className='origin-art';picture.innerHTML=originArt(art,assembled.size);panel.append(picture,el('p',copy));const dialogue=el('p','“'+line+'”');dialogue.className='spoken';panel.append(dialogue);box.append(panel);
+  if(art==='plan'&&!opened){box.append(btn('Open the archived schematic',()=>{opened=true;render()},true));return}
+  if(art==='build'&&assembled.size<3){const row=el('div','');row.className='actions';['Shell','Resonator','Pilot lamp'].forEach((name,n)=>{const b=btn((assembled.has(n)?'✓ ':'')+name,()=>{assembled.add(n);tone(220*2**(n/4),0,.6,.07);render()});b.disabled=assembled.has(n);row.append(b)});box.append(row);return}
+  box.append(btn(i===scenes.length-1?'Begin the test flight':i===3?'Ignite the chamber':'Continue',()=>{if(++i<scenes.length){render();return}P.originDone=false;P.laser=false;save();transitionMap(-4,-2,()=>startTraining(0))},true));voice(line)
+ }render()
+}
+function encounterPet(id){
+ state='companion';held=false;fireHeld=false;const def=PETS[id],box=menuBox(id==='pip'?'A fox in the frost':id==='owl'?'An ally of the night':'Vessk’s gift');
+ const art=el('div','');art.innerHTML=WHO[def.who][2];art.style.width='106px';box.append(art);
+ const texts={pip:'Beneath a ridge, a snow fox shivers beside a pile of golden motes. It nudges one toward you. Pip: I can smell the light! Could I travel with you?',owl:'Noctua descends from the branches. The owl offers the gift of stillness.',nix:'Vessk brings a tiny crystal salamander from his cloak. It feeds on the vibration of stone.'};
+ box.append(el('p',texts[id]),el('p',def.passive+' '+def.active));
+ voice(texts[id],id==='pip'?1.1:.88);
+ const done=()=>{closeMenu();state='paused';v=0;fx.guard=2;c.focus()};
+ const recruit=feed=>{addPet(id);if(feed){P.v-=5;P.pets[id].level=2}if(P.equippedList.length<P.petSlots&&!P.equippedList.includes(id))P.equippedList.push(id);else if(!P.equippedList.includes(id)&&P.petSlots===1)P.equippedList=[id];P.equipped=P.equippedList[0]||id;save();done();announce(def.name+' has joined you','Press B or tap the companion button to use its skill.',7);voice(def.name+' has joined you. Press B to use your companion’s skill.')};
+ const treat=btn('Offer 5 vril · bond at Lv. 2',()=>recruit(true));treat.disabled=P.v<5;
+ box.append(btn('Invite '+def.name+' to travel with you',()=>recruit(false),true),treat,btn('Leave the creature in peace',done));
+}
+function companions(back=()=>{closeMenu();if(state==='ready'||state==='dead')shop()}){
+ const box=menuBox('Companion sanctuary');box.append(el('p','Vril: '+P.v+' · Equip up to '+P.petSlots+' companions. Name, colour and train your allies.'));
+ const keys=Object.keys(P.pets||{});if(P.petSlots<3){const cost=P.petSlots===1?65:120;const b=btn('Unlock companion slot '+(P.petSlots+1)+' · '+cost+' vril',()=>{P.v-=cost;P.petSlots++;save();companions(back)});b.disabled=P.v<cost;box.append(b)}
+ if(!keys.length)box.append(el('p','Companions join after particular world milestones. Pip is waiting beyond the Ice Wall.'));
+ for(const id of keys){const def=PETS[id],p=P.pets[id],card=el('div','');card.className='petcard';const art=el('div','');art.innerHTML=WHO[def.who][2];art.style.filter='drop-shadow(0 0 7px '+p.color+')';const info=el('div','');info.append(el('b',p.name+' · '+def.kind+' · Lv. '+p.level),el('p',def.passive+' '+def.active));
+ const row=el('div','');row.className='row';const name=document.createElement('input');name.value=p.name;name.maxLength=20;name.setAttribute('aria-label','Companion name');name.onchange=()=>{p.name=name.value.trim().slice(0,20)||def.name;save()};const color=document.createElement('select');color.setAttribute('aria-label','Companion colour');def.colors.forEach((c,i)=>{const opt=el('option',['Original','Amber','Frost'][i]);opt.value=c;color.append(opt)});color.value=p.color;color.onchange=()=>{p.color=color.value;save();art.style.filter='drop-shadow(0 0 7px '+p.color+')'};
+ const equip=btn(hasPet(id)?'Unequip':'Equip',()=>{if(hasPet(id))P.equippedList=P.equippedList.filter(a=>a!==id);else if(P.equippedList.length<P.petSlots)P.equippedList.push(id);else P.equippedList=[...P.equippedList.slice(0,-1),id];P.equipped=P.equippedList[0]||'';save();companions(back)},hasPet(id));
+ const cost=15*p.level;const train=btn(p.level>=5?'Mastered':'Train · '+cost+' vril',()=>{P.v-=cost;p.level++;save();companions(back)});train.disabled=p.level>=5||P.v<cost;row.append(name,color,equip,train);info.append(row);const traits={pip:['Tracker · larger magnet','Gatherer · double vril during Forage'],owl:['Dreamer · longer Stillness','Guardian · grants a shield'],nix:['Resonator · longer Ember','Sentinel · grants a shield']};const special=document.createElement('select');special.setAttribute('aria-label','Skill specialization');for(const [v,label] of [['',p.level>=3?'Choose specialization':'Specialization unlocks at Lv. 3'],['range',traits[id][0]],['power',traits[id][1]]]){const o=el('option',label);o.value=v;special.append(o)}special.value=p.trait||'';special.disabled=p.level<3;special.onchange=()=>{p.trait=special.value;save()};info.append(special);card.append(art,info);box.append(card)}
+ box.append(btn('Back',back))
+}
+function resonancePuzzle(){
+ state='resonance';held=false;fireHeld=false;if(musicGain)musicGain.gain.setTargetAtTime(.02,ac.currentTime,.25);P.heard=true;save();voice('The ice remembers a song. Listen to its echo and answer it.');
+ const box=menuBox('The Singing Ice'),epoch=++puzzleEpoch;let round=0,input=[],busy=false,heard=false;
+ const seqs=[[0,2,1],[1,3,0,2]],notes=[261.63,329.63,392,493.88],colors=['#83dce7','#bca9f0','#efce8a','#90dfbf'];
+ const intro=el('p','Aelin: Old northern stories speak of a hidden boundary guarded by unsettling vibrations. This passage is tuned to repel unfamiliar craft. Answer its call with harmony.');
+ const status=el('p','Listen to the echo. Then repeat the crystal sequence.');status.setAttribute('aria-live','polite');
+ const slots=el('div','');slots.className='slots';const row=el('div','');row.className='crystal-row';const keys=[];
+ const refresh=()=>{slots.textContent=seqs[round].map((_,i)=>i<input.length?'◆':'◇').join(' ')};
+ const ring=i=>{const k=keys[i];if(!k)return;audio();tone(notes[i],0,.85,.11,.06);k.classList.add('lit');setTimeout(()=>{if(epoch===puzzleEpoch)k.classList.remove('lit')},420)};
+ const unlock=()=>{puzzleKey=null;resonanceDone=true;if(!P.resonancePaid){P.resonancePaid=true;award(25)}save();status.textContent='The ice falls silent. The passage is open.';listen.disabled=true;keys.forEach(k=>k.disabled=true);clear.disabled=true;go.hidden=false;go.focus();[261.63,329.63,392,493.88].forEach((f,i)=>tone(f,i*.18,1.4,.08));voice('The ice falls silent.');box.replaceChildren(el('h2','The Singing Ice calmed'),el('p','The four tones resolve into a C major seventh chord. Vril recovered.'),go);go.hidden=false;go.focus()};
+ const playSequence=()=>{if(busy)return;busy=true;heard=true;input=[];refresh();status.textContent='Listen and watch the crystals…';listen.disabled=true;keys.forEach(k=>k.disabled=true);seqs[round].forEach((i,n)=>setTimeout(()=>{if(epoch===puzzleEpoch)ring(i)},n*640));setTimeout(()=>{if(epoch!==puzzleEpoch)return;busy=false;listen.disabled=false;keys.forEach(k=>k.disabled=false);status.textContent='Your turn. Repeat the echo.'},seqs[round].length*640+150)};
+ colors.forEach((col,i)=>{const key=btn('',()=>{if(busy||!heard)return;ring(i);input.push(i);refresh();if(input.at(-1)!==seqs[round][input.length-1]){status.textContent='The echo breaks. Listen again or retry.';input=[];refresh();return}if(input.length===seqs[round].length){if(round===0){round=1;input=[];heard=false;keys.forEach(k=>k.disabled=true);refresh();status.textContent='First echo answered. Listen to the longer phrase.'}else unlock()}});key.className='crystal-key';key.style.setProperty('--c',col);key.innerHTML='<svg viewBox="0 0 70 100"><path d="M35 4L61 40 51 91 19 96 8 40Z" fill="'+col+'" stroke="#ebffff" stroke-width="1.4"/><path d="M35 4L35 93 19 96 8 40Z" fill="#ffffff" opacity=".19"/><path d="M35 4L35 93 51 91 61 40Z" fill="#071329" opacity=".21"/></svg><span>'+['A · C','S · E','D · G','F · B'][i]+'</span>';key.setAttribute('aria-label','Crystal '+(i+1));key.disabled=true;keys.push(key);row.append(key)});
+ const listen=btn('Listen to the echo',playSequence,true),clear=btn('Clear answer',()=>{if(!busy){input=[];refresh();status.textContent='Repeat the echo.'}}),go=btn('Continue into the silence',()=>{puzzleEpoch++;closeMenu();state='paused';fx.guard=2;announce('The Singing Ice calmed','The rune trail lies ahead.',7)},true);go.hidden=true;
+ puzzleKey=i=>{if(keys[i]&&!keys[i].disabled)keys[i].onclick()};refresh();const tools=el('div','');tools.className='actions';tools.append(clear,btn('Leave chamber',()=>{puzzleEpoch++;puzzleKey=null;resonanceDone=true;closeMenu();state='paused'}));box.append(intro,el('p','Use A, S, D, F or tap the crystals. Listen, then repeat.'),row,slots,status,listen,tools,go);
+}
+function correspondences(back){
+ const box=menuBox('The planetary table');box.append(el('p','Agrippa’s Three Books of Occult Philosophy, Book I, chapters 23, 24 and 27: gold belongs to the Sun, silver to the Moon, and iron to Mars.'));
+ const pairs=[['Gold','Sun'],['Silver','Moon'],['Iron','Mars']],options=['Moon','Mars','Sun'];const choices=pairs.map(()=>null);
+ const panel=el('div','');panel.className='panel';const selects=[];
+ pairs.forEach(([metal,planet],i)=>{const r=el('div','');r.className='row';r.style.margin='10px 0';r.append(el('b',metal));const select=document.createElement('select');select.setAttribute('aria-label',metal+' planetary correspondence');const blank=el('option','Choose planet');blank.value='';select.append(blank);for(const op of options){const e=el('option',op);e.value=op;select.append(e)}select.onchange=()=>choices[i]=select.value;selects.push(select);r.append(select);panel.append(r)});
+ const status=el('p','Align the three metals with their planetary rulers.');status.setAttribute('aria-live','polite');
+ box.append(panel,status,btn('Seal the table',()=>{if(!pairs.every((p,i)=>p[1]===choices[i])){status.textContent='The correspondences are incomplete. Consult the text above.';return}if(!P.correspondencePaid){P.correspondencePaid=true;award(30);status.textContent='Table aligned. 30 vril granted.'}else status.textContent='The planetary table is aligned.';tone(523,0,1,.08)},true),btn('Back',back));
+ const a=document.createElement('a');a.href='https://www.esotericarchives.com/agrippa/op1.htm';a.target='_blank';a.rel='noopener';a.textContent='Read Agrippa’s source text';box.append(a)
+}
+function borderScene(w,t){
+ g.fillStyle='#132a3b';g.fillRect(0,0,w,600);
+ for(let i=0;i<8;i++){let x=((i*223-d*.18)%1800+1800)%1800-120;g.fillStyle=i%2?'#365669':'#233e51';g.beginPath();g.moveTo(x-150,600);g.lineTo(x+20,245+i%3*35);g.lineTo(x+200,600);g.fill()}
+ for(let i=0;i<4;i++){const x=((i*410-d*.3)%1640+1640)%1640;g.fillStyle='#526b78';g.fillRect(x,380,12,180);g.fillRect(x-35,378,82,8);g.strokeStyle='#e1c790';g.beginPath();g.moveTo(x+6,378);g.lineTo(x+65+Math.sin(t/850+i)*45,70);g.stroke()}
+}
+function drawCombat(vw,t){
+ for(const a of enemies){const x=a.x*vw;g.save();g.translate(x,a.y);g.shadowColor=a.color;g.shadowBlur=10;g.fillStyle='#152c40';g.strokeStyle=a.color;g.lineWidth=2;
+ g.beginPath();if(a.style==='vee'){g.moveTo(-21,0);g.lineTo(12,-16);g.lineTo(6,0);g.lineTo(12,16)}else if(a.style==='arc'){g.moveTo(-18,0);g.quadraticCurveTo(0,-18,19,-8);g.lineTo(11,0);g.lineTo(19,8);g.quadraticCurveTo(0,18,-18,0)}else{g.moveTo(-18,0);g.lineTo(4,-17);g.lineTo(19,-7);g.lineTo(19,7);g.lineTo(4,17)}g.closePath();g.fill();g.stroke();g.fillStyle=a.color;g.beginPath();g.arc(-3,0,5,0,7);g.fill();g.restore()}
+ for(const a of shots){g.strokeStyle='#caffeb';g.shadowColor='#7afce2';g.shadowBlur=12;g.lineWidth=3;g.beginPath();g.moveTo(a.x*vw-15,a.y);g.lineTo(a.x*vw+8,a.y);g.stroke();g.shadowBlur=0}
+ for(const a of enemyShots){g.fillStyle=a.seal?'#ffdd85':'#ff9a82';g.shadowColor=a.seal?'#fff5bc':'#fc5d77';g.shadowBlur=12;g.beginPath();g.arc(a.x*vw,a.y,a.r,0,7);g.fill();g.shadowBlur=0;g.fillStyle='#ffe5c5';g.beginPath();g.arc(a.x*vw,a.y,a.r*.4,0,7);g.fill()}
+ if(boss){
+ const [name,sub,max,col,interval,pattern]=boss.profile,x=.79*vw,yy=boss.y;g.save();g.translate(x,yy);g.shadowColor=col;g.shadowBlur=18;g.strokeStyle=col;g.fillStyle=boss.flash?'#fff4da':'#15213b';g.lineWidth=3;
+ const kind=bossProfiles.indexOf(boss.profile);
+ const poly=(points)=>{g.beginPath();points.forEach(([xx,yy],i)=>i?g.lineTo(xx,yy):g.moveTo(xx,yy));g.closePath();g.fill();g.stroke()};
+ const ring=(r)=>{g.beginPath();g.arc(0,0,r,0,7);g.stroke()};
+ if(kind===0){poly([[-62,0],[-12,-15],[29,-60],[50,-56],[32,-13],[58,0],[32,13],[50,56],[29,60],[-12,15]]);g.fillStyle=col;g.fillRect(37,-19,19,8);g.fillRect(37,11,19,8)}
+ else if(kind===1){for(let i=0;i<6;i++){g.save();g.rotate(i*Math.PI/3);poly([[0,-25],[-19,-44],[0,-73],[19,-44]]);g.restore()}ring(39)}
+ else if(kind===2){poly([[-47,-8],[-28,-24],[0,-22],[30,-46],[54,-39],[29,-7],[29,26],[7,50],[-30,17]]);for(let q of [-1,1]){g.beginPath();g.moveTo(0,q*14);g.lineTo(-14,q*43);g.lineTo(-43,q*67);g.moveTo(-14,q*43);g.lineTo(10,q*65);g.moveTo(-30,q*56);g.lineTo(-63,q*54);g.stroke()}}
+ else if(kind===3){for(let i=5;i>=0;i--){g.beginPath();g.ellipse(5+i*9,Math.sin(t/240+i*.9)*30,32-i*3,22-i*2,0,0,7);g.fill();g.stroke()}poly([[-57,0],[-30,-25],[14,-18],[25,0],[14,18],[-30,25]])}
+ else if(kind===4){g.save();g.rotate(t/1300);for(let i=0;i<4;i++){g.rotate(Math.PI/2);poly([[-10,-30],[-26,-57],[0,-68],[26,-57],[10,-30]])}g.restore();ring(47)}
+ else if(kind===5){g.beginPath();g.moveTo(-20,-57);g.quadraticCurveTo(0,-70,20,-57);g.quadraticCurveTo(43,-17,43,19);g.lineTo(60,40);g.lineTo(-60,40);g.lineTo(-43,19);g.quadraticCurveTo(-43,-17,-20,-57);g.closePath();g.fill();g.stroke();g.strokeRect(-23,42,46,14)}
+ else if(kind===6){poly([[-48,-48],[32,-48],[55,-15],[45,43],[15,60],[-34,46],[-55,-8]]);g.strokeRect(-37,-38,74,13);g.strokeRect(-26,33,52,9)}
+ else if(kind===7){ring(58);ring(48);for(let i=0;i<8;i++){g.save();g.rotate(i*Math.PI/4+t/1400);g.strokeRect(-7,-71,14,19);g.restore()}}
+ else{g.save();g.rotate(t/1800);for(let i=0;i<2;i++){g.rotate(Math.PI);poly([[0,-72],[62,36],[-62,36]])}g.restore();ring(47)}
+ g.shadowBlur=0;
+ g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(0,0,37,0,Math.PI*2);g.stroke();g.fillStyle='#e9f4e8';g.beginPath();g.ellipse(0,0,22,14,0,0,7);g.fill();g.fillStyle=col;g.beginPath();g.arc(-6,0,8,0,7);g.fill();g.restore();
+ drawBossCues(vw,t);
+ const width=Math.min(350,vw*.60);g.fillStyle='#081322dd';g.fillRect((vw-width)/2,66,width,28);g.fillStyle=col;g.fillRect((vw-width)/2+3,85,(width-6)*Math.max(0,boss.hp/boss.max),5);g.textAlign='center';g.font='700 14px Cinzel,serif';g.fillStyle='#fff1cb';g.fillText(name+' · '+Math.min(3,boss.phase+1)+'/3',vw/2,80);
+ if(boss.next-boss.t<.25){g.strokeStyle=col;g.globalAlpha=.55;g.beginPath();g.arc(x,yy,73,0,7);g.stroke();g.globalAlpha=1}
+ }
+ for(const a of sparks){g.globalAlpha=Math.min(1,a.life*2);g.fillStyle=a.color;g.fillRect(a.x*vw,a.y,3,3)}g.globalAlpha=1;
+}
+function chladniOffer(){state='plate';held=false;fireHeld=false;const box=menuBox('The resonant door');box.append(el('p','Dust lies on four metal plates. A small side passage is sealed by a geometric pattern.'),btn('Study the plate',chladniPuzzle,true),btn('Continue flight',()=>{closeMenu();state='paused'}))}
+function chladniPuzzle(){
+ state='plate';const box=menuBox('Chladni plate');box.append(el('p','Chladni showed how sand gathers along stationary nodal lines on a vibrating plate. Match the engraved six-point pattern.'));
+ const canvas=document.createElement('canvas');canvas.width=260;canvas.height=260;canvas.className='plate';const c2=canvas.getContext('2d');const target=1;let selected=0;const status=el('p','Select a tone to reveal its pattern.');
+ function pattern(i){selected=i;c2.fillStyle='#19272a';c2.fillRect(0,0,260,260);c2.fillStyle='#e6d09a';for(let x=-120;x<=120;x+=2)for(let y=-120;y<=120;y+=2){const r=Math.hypot(x,y),a=Math.atan2(y,x);if(r>117)continue;const value=Math.sin((i+2)*a)*Math.cos(r*(.045+i*.01));if(Math.abs(value)<.12)c2.fillRect(130+x,130+y,1.6,1.6)}tone([261.63,329.63,392,493.88][i],0,1.1,.08);status.textContent=['Four lobes','Six lobes','Eight lobes','Ten lobes'][i]}
+ const row=el('div','');row.className='actions';['C','E','G','B'].forEach((n,i)=>row.append(btn(n,()=>pattern(i))));
+ box.append(canvas,row,status,btn('Align door',()=>{if(selected!==target){status.textContent='The engravings do not align. Choose the six-lobed figure.';return}if(!P.chladni){P.chladni=true;award(45)}box.replaceChildren(el('h2','Resonant door opened'),el('p','45 vril recovered. This is a stylized mathematical pattern, not a calibrated physical simulation.'),btn('Continue flight',()=>{closeMenu();state='paused'},true))},true),btn('Leave',()=>{closeMenu();state='paused'}));pattern(0)
+}
+function laterGate(){state='plate';held=false;fireHeld=false;const box=menuBox('Atlantean star gate');box.append(el('p','The gate bears three planetary seals. Which metal corresponds with the Sun?'));
+ const row=el('div','');row.className='actions';['Iron','Silver','Gold'].forEach(a=>row.append(btn(a,()=>{if(a!=='Gold'){message.textContent='The solar seal remains dark.';return}if(!P.starGate){P.starGate=true;award(45)}box.replaceChildren(el('h2','Solar seal aligned'),btn('Continue flight',()=>{closeMenu();state='paused'},true))})));const message=el('p','Recall Agrippa’s planetary table in the workshop.');box.append(row,message,btn('Continue without opening',()=>{closeMenu();state='paused'}));
+}
+const WRAPS=['The sealed arch opens into a windless valley. The fox’s tracks lead onward.','Beyond the blizzard, a green light shows through the clouds. Vessk waits at the roots.','The serpent coils around a branch and falls silent. A bell rings from the mountain.','The monastery’s clocks agree for the first time in centuries. A stair descends into the rock.','The hollow engine falls silent. An underground sea reflects its last sparks.','The colossus returns to the sea floor, revealing the drowned city.','The array transmits a final coordinate into the sky. The path to the stars is open.','The last light returns to the pilot lamp.'];
+function upgradeTile(b,icon,color,name,detail){b.className='upgrade-tile';b.style.setProperty('--power',color);const a=el('span',icon);a.className='power-icon';b.replaceChildren(a,el('b',name),el('small',detail))}
+function updateControls(){
+ const active=['play','paused'].includes(state)&&document.getElementById('s').hidden;
+ const config=[['thrustBtn',true,arcade()?'← Z · STEER':'↑ Z · THRUST',false],['fireBtn',P.laser,'↯ X · FIRE',false],['fieldBtn',P.field,'◇ C · '+(fieldCooldown>0?Math.ceil(fieldCooldown)+'s':'FIELD'),fieldCooldown>0],['timeBtn',P.timePower,'◷ V · '+(timeCooldown>0?Math.ceil(timeCooldown)+'s':'TIME'),timeCooldown>0],['abilityBtn',activeIds().length,'✦ B · '+(petCooldown>0?Math.ceil(petCooldown)+'s':'ALLY'),petCooldown>0]];
+ document.getElementById('menuBtn').hidden=!active;
+ for(const [id,available,label,disabled] of config){const b=document.getElementById(id);b.hidden=!active;b.disabled=!available||disabled;b.textContent=label;b.classList.toggle?.('active',id==='thrustBtn'?held:id==='fireBtn'?fireHeld:false)}
+}
+function trainingBounds(x){if(transit){const a=Math.sin(x/520)*42;return [48+Math.max(0,a),552+Math.min(0,a)]}if(x<850)return [38,562];const a=Math.sin((x-850)/730)*40;return [55+Math.max(0,a),545+Math.min(0,a)]}
+function startTraining(cp=0,journey=false){
+ startBorder(0);transit=journey;training=true;prologue=true;d=cp;walls=[];rocks=[];orbs=[];motes=[];tapes=[];checkpointLocal=cp;state='paused';y=300;v=0;P.laser=journey||cp>=2900||P.trainingDone;P.resume={z:journey?-3:-2,cp};save();
+ announce(journey?'The American passage':'Southern Ontario · Lake Erie',journey?'Fly south toward the ocean. Use X to clear hazards.':'Hold Z to rise. Release Z to descend. Stay clear of the upper and lower boundaries.',8);
+}
+function ontarioScene(w,t){const moment=transit?Math.min(3,Math.floor(d/(TRANSIT_LEN/4))):Math.min(3,Math.floor(d/(TRAIN_LEN/4)));
+ const skies=transit?[['#363b63','#cf9c7d'],['#50434c','#d9a86e'],['#4b6a65','#d3bb80'],['#253e53','#739e99']]:[['#132e49','#5d829c'],['#183b56','#8fb1bd'],['#254c62','#a3c3bd'],['#446872','#e5be96']];
+ const sky=g.createLinearGradient(0,0,0,600);sky.addColorStop(0,skies[moment][0]);sky.addColorStop(1,skies[moment][1]);g.fillStyle=sky;g.fillRect(0,0,w,600);
+ g.fillStyle='#f8e0aa99';g.beginPath();g.arc(w*.72,150,51,0,7);g.fill();
+ for(let layer=0;layer<3;layer++){g.fillStyle=['#405968','#2f575c','#193e3c'][layer];g.beginPath();g.moveTo(0,600);for(let i=0;i<=w+35;i+=35){const k=(i+d*(.09+layer*.05));g.lineTo(i,390+layer*58+Math.sin(k/145)*45+Math.sin(k/43)*15)}g.lineTo(w,600);g.fill()}
+ g.strokeStyle='#d5e4d25a';g.lineWidth=2;for(let i=0;i<12;i++){const x=((i*173-d*.3)%(w+180)+w+180)%(w+180)-80;g.beginPath();g.moveTo(x,470+i%4*18);g.lineTo(x+48+i%3*23,470+i%4*18);g.stroke()}
+ if(transit&&moment<3){g.fillStyle='#182e35';for(let i=0;i<11;i++){const x=((i*113-d*.35)%(w+150)+w+150)%(w+150);g.fillRect(x,421-(i*29)%100,25+(i*11)%35,100)}} 
+ g.font='700 15px Cinzel,serif';g.fillStyle='#fff1c6';g.textAlign='right';g.fillText(transit?['United States · the interior','Mexico · high plateau','South America · the Andes','Southern oceans'][moment]:['Lake Erie · first lift','Lake Ontario · shoreline','Georgian Bay · northbound','Lake Superior · northern turn'][moment],w-22,102);
+}
+const ROUTE_LOCS={[-4]:['Woodstock',252,188],[-2]:['Great Lakes',244,149],[-3]:['Southern oceans',225,381],[-1]:['Outer patrol',393,410],0:['Ice Wall',483,381],1:['Deep Tundra',502,303],2:['Garden of Eden',456,235],3:['Shangri-La',512,159],4:['Agartha',396,133],5:['Mu',338,194],6:['Atlantis',352,265],7:['Far Galaxies',392,52]};
+const WRAP_NAMES={[-2]:'First flight complete',[-3]:'The southern passage',[-1]:'Patrol broken'};
+function transitionMap(from,to,callback){
+ state='map';held=false;fireHeld=false;const box=menuBox('Route · '+ROUTE_LOCS[to][0]);const wrap=el('div','');wrap.className='route-map';
+ const [name,x,y]=ROUTE_LOCS[to],a=ROUTE_LOCS[from],extra=from===-2&&to===-3?'L235 225 L219 254 L249 306 L259 348 L225 381':from===-3&&to===-1?'Q305 430 393 410':from===-1&&to===0?'Q445 431 483 381':('L'+x+' '+y);
+ const path='M'+a[1]+' '+a[2]+' '+extra;
+ const dots=Object.entries(ROUTE_LOCS).map(([id,[n,xx,yy]])=>'<circle cx="'+xx+'" cy="'+yy+'" r="'+(+id===to?6:3.5)+'" fill="'+(+id===to?'#ffe7a1':'#8cbabd')+'"/><text x="'+(xx+8)+'" y="'+(yy-7)+'" fill="'+(+id===to?'#ffe7a1':'#b3d3d8')+'" font-size="11">'+n+'</text>').join('');
+ wrap.innerHTML='<svg viewBox="0 0 760 460" role="img" aria-label="Fictional polar world route"><defs><radialGradient id="mapSea"><stop stop-color="#244f58"/><stop offset="1" stop-color="#081929"/></radialGradient><filter id="glowMap"><feGaussianBlur stdDeviation="3" result="x"/><feMerge><feMergeNode in="x"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="760" height="460" fill="#091b28"/><g stroke="#5e8c9244" fill="none"><circle cx="380" cy="233" r="208" fill="url(#mapSea)" stroke="#a5ddd9" stroke-width="5"/><circle cx="380" cy="233" r="178"/><circle cx="380" cy="233" r="144"/><circle cx="380" cy="233" r="96"/><circle cx="380" cy="233" r="42"/><path d="M172 233H588M380 25V441M233 86L527 380M527 86L233 380"/></g><g fill="#335d54" stroke="#7bada0" stroke-width="1.2"><path d="M213 107L254 83 298 99 315 142 284 174 264 198 258 230 226 245 205 216 190 177Z"/><path d="M227 246L270 265 293 301 274 337 251 372 225 394 216 354 231 322 207 286Z"/><path d="M376 90L423 91 451 121 441 158 405 172 384 151 350 131Z"/><path d="M408 209L448 184 493 205 508 248 484 274 448 286 426 258Z"/><path d="M338 283L389 275 416 304 401 340 364 359 333 326Z"/></g><g fill="none" stroke="#dbeef0" stroke-opacity=".65"><circle cx="380" cy="233" r="202" stroke-dasharray="7 9"/><circle cx="380" cy="233" r="106" stroke-dasharray="4 4"/></g><text x="22" y="25" font-size="12" fill="#9fc7c8">SEEKER’S ATLAS · MYTHIC CARTOGRAPHY</text><text x="22" y="438" font-size="10" fill="#8eafb8">Fictional flat / hollow-world projection · not geographic navigation</text><path d="'+path+'" stroke="#e6c778" stroke-width="3" fill="none" stroke-dasharray="4 5" opacity=".35"/><path class="route-path" d="'+path+'" stroke="#ffe7a1" stroke-width="3" fill="none" filter="url(#glowMap)"/>'+dots+'<g fill="#95b9b7" font-size="10"><text x="202" y="226">USA</text><text x="179" y="257">MEXICO</text><text x="174" y="305">S. AMERICA</text><text x="290" y="415">OCEAN</text></g><circle r="5" fill="#fff4b5"><animateMotion dur="2.7s" fill="freeze" path="'+path+'"/></circle></svg>';
+ box.append(wrap,el('p',from===-2?'North along Ontario, then south across the United States, Mexico and South America.':from===-3?'Cross the Southern Ocean toward the outer patrol.':from===-1?'The ocean opens onto the outer ring of ice.':'Destination: '+name),btn('Travel onward',()=>{closeMenu();callback()},true));
+}
+function chapterSound(z){const f=z<0?{[-3]:247,[-2]:440,[-1]:311}[z]:[392,330,440,349,294,262,494,523][z%8];const intervals=[[0,7,12],[0,3,7],[0,4,9],[0,5,12],[0,6,12],[0,3,10],[0,4,7],[0,7,16]][Math.max(0,z)%8];intervals.forEach((n,i)=>tone(f*2**(n/12),i*.16,1.3,.065))}
+function finishEmblem(box,z){const e=el('div',['ᛞ','ᛉ','ᛃ','ᛇ','ᛟ','ᛚ','ᚨ','ᛋ'][Math.max(0,z)%8]);e.className='chapter-emblem';box.append(e);if(chapterChime!==String(z)){chapterChime=String(z);chapterSound(z)}}
+function stageWrap(z,next){state='chapter';held=false;fireHeld=false;const box=menuBox(WRAP_NAMES[z]);finishEmblem(box,z);box.append(el('p',z===-2?'The Lamp is stable. The engine sings over the last of the lakes. The Seeker turns south.':z===-3?'The coast falls away. The radio begins to crackle. The horizon is water.': 'The interceptor falls silent. A cold light glows above the ocean.'),el('p','Flight logged · progress saved'),btn('Continue journey',next,true))}
+function originArt(kind,count){
+ const base='<rect width="600" height="210" fill="#0c1f30"/>';
+ const pilot='<circle cx="164" cy="85" r="28" fill="#dfcab0"/><path d="M138 82Q127 38 163 50Q199 45 192 81L177 69 160 76Z" fill="#e7d094"/><path d="M113 210V140Q164 104 211 140V210" fill="#647f8a"/><g stroke="#1a3540" fill="none" stroke-width="3"><rect x="142" y="83" width="19" height="15"/><rect x="169" y="83" width="19" height="15"/><path d="M161 90H169"/></g>';
+ const craft='<ellipse cx="365" cy="128" rx="120" ry="24" fill="#d3bd7a" stroke="#ffe8a4" stroke-width="2"/><path d="M318 119Q365 42 412 119" fill="#577d87" stroke="#9de8de" stroke-width="2"/><ellipse cx="365" cy="138" rx="90" ry="7" fill="#82ecd5" opacity=".65"/>';
+ let art='';
+ if(kind==='room')art='<rect x="324" y="33" width="167" height="98" fill="#315465"/><rect x="332" y="41" width="151" height="82" fill="#243c51"/><path d="M0 175H600V210H0" fill="#15202a"/><path d="M308 140H510L548 155H280Z" fill="#495d60"/>'+pilot+'<rect x="40" y="31" width="68" height="88" fill="#b0a28b"/><path d="M45 55H102M45 73H102M45 91H102M62 50V111M80 50V111" stroke="#635f57"/>';
+ else if(kind==='bus')art='<rect x="45" y="24" width="510" height="132" rx="14" fill="#324c60" stroke="#5e787d" stroke-width="4"/><path d="M0 170H600V210H0" fill="#101b26"/><g fill="#e6bd84">'+[80,180,280,380,480].map(x=>'<rect x="'+x+'" y="90" width="52" height="3"/>').join('')+'</g>'+pilot;
+ else if(kind==='plan'||kind==='build'){art='<g stroke="#355764" stroke-width=".8">'+Array.from({length:15},(_,i)=>'<path d="M'+i*40+' 0V210"/>').join('')+Array.from({length:6},(_,i)=>'<path d="M0 '+i*40+'H600"/>').join('')+'</g><g stroke="#9ae5dd" fill="none" stroke-width="2"><ellipse cx="300" cy="113" rx="150" ry="35"/><path d="M245 98Q300 25 355 98M150 113H450M300 28V166"/><circle cx="300" cy="113" r="43"/><path d="M300 70L337 136H263Z"/></g><text x="25" y="25" fill="#c2e4e6" font-size="14">LAMP / RESONANCE CHAMBER</text>';if(kind==='build')art+=['#e4bf78','#a6e5de','#8ffcdf'].slice(0,count).map((col,i)=>'<circle cx="'+(202+i*98)+'" cy="183" r="12" fill="'+col+'"/>').join('')}
+ else if(kind==='lift')art='<path d="M0 165H600V210H0" fill="#243a42"/><ellipse cx="365" cy="176" rx="107" ry="12" fill="#94ebce" opacity=".25"/>'+craft+pilot;
+ else art='<rect width="600" height="210" fill="#466f82"/><circle cx="482" cy="55" r="34" fill="#f3d29a"/><path d="M0 151L130 106 238 146 375 111 600 138V210H0Z" fill="#305854"/><path d="M0 175H600V210H0" fill="#183f52"/>'+craft;
+ return '<svg viewBox="0 0 600 210">'+base+art+'</svg>';
+}
+function drawBossCues(vw,t){
+ if(!boss)return;const b=boss,x=.79*vw;
+ if(b.open>0){g.strokeStyle='#fff1a6';g.lineWidth=3;g.beginPath();g.arc(x,b.y,68+Math.sin(t/100)*4,0,7);g.stroke();g.fillStyle='#fff1a6';g.font='700 13px Georgia';g.fillText('CORE OPEN · '+Math.ceil(b.open)+'s',x,b.y-86)}
+ else if(b.mode==='node'){g.strokeStyle='#e6e7f5';g.lineWidth=2;g.beginPath();g.arc(x,b.y,73,0,7);g.stroke();g.fillStyle=b.clock>1?'#ffe496':'#76889d';g.shadowBlur=15;g.shadowColor='#ffe496';g.beginPath();g.arc(x-18,b.weak,11+Math.sin(t/100)*2,0,7);g.fill();g.shadowBlur=0;g.fillStyle='#ffe4a6';g.font='12px Georgia';g.fillText('SEAL '+b.sealHits+'/'+(2+Math.floor(b.kind/4)),x,b.y-87)}
+ else if(b.mode==='evade'){g.fillStyle='#7ed9ef26';g.fillRect(0,b.safe-77,vw,154);g.strokeStyle='#8be3f0';g.setLineDash([9,9]);g.strokeRect(0,b.safe-77,vw,154);g.setLineDash([]);g.font='700 14px Georgia';g.fillStyle='#c3f9ff';g.fillText('SAFE LANE · '+Math.max(0,3.3-b.clock).toFixed(1)+'s',vw*.40,b.safe-55)}
+ else {g.strokeStyle='#dbc9a5';g.lineWidth=3;g.beginPath();g.arc(x,b.y,72,0,7);g.stroke()}
+ g.fillStyle='#dbeef0';g.textAlign='center';g.font='700 13px Georgia';g.fillText(b.open?'SHOOT THE CORE':modeNames[b.mode],vw/2,109);
+}
+function drawAbilityFX(vw,t){
+ for(const a of abilityFX){const p=1-a.life/a.max,x=a.x*vw,yy=a.y;g.save();g.globalAlpha=Math.max(.06,a.life/a.max);g.strokeStyle=a.color;g.fillStyle=a.color;g.shadowColor=a.color;g.shadowBlur=18;g.lineWidth=2.5;
+ if(['pip','owl','nix'].includes(a.kind)){const dx=vw*.30*Math.sin(Math.PI*p);for(let i=0;i<9;i++){const xx=x+dx-i*16;g.beginPath();g.arc(xx,yy+Math.sin(i*1.5+t/160)*20,Math.max(1,5-i*.35),0,7);g.fill()}if(a.kind==='owl'){for(let i=0;i<3;i++){g.beginPath();g.ellipse(x+dx,yy,45+i*32+p*45,23+i*18,0,0,7);g.stroke()}}else if(a.kind==='nix'){for(let i=0;i<5;i++){g.beginPath();g.moveTo(x+dx,yy);g.lineTo(x+dx+130+i*14,yy+(i-2)*23);g.stroke()}}else{for(const m of motes.slice(0,20)){const xx=x+(m.x-d);if(Math.hypot(xx-x,m.y-yy)<300){g.beginPath();g.moveTo(xx,m.y);g.lineTo(x+dx,yy);g.stroke()}}}}
+ else if(a.kind==='surge'||a.kind==='time'){for(let i=0;i<4;i++){const rr=20+(p*300+i*52)%300;g.beginPath();g.arc(x,yy,rr,0,7);g.stroke()}if(a.kind==='surge'){g.globalAlpha*=.26;g.fillRect(0,0,vw,600)}}
+ else{g.beginPath();g.arc(x,yy,30+110*p,0,7);g.stroke()}g.restore()}
+}
+function drawArcade(t){
+ const vw=W/s, mapX=yy=>vw*(.1+.8*yy/600),mapY=xx=>600*(1-xx),cx=mapX(y),cy=mapY(.25);
+ g.fillStyle='#061e2d';g.fillRect(0,0,W,H);g.save();g.scale(s,s);
+ const sea=g.createLinearGradient(0,0,0,600);sea.addColorStop(0,'#06172b');sea.addColorStop(1,'#164b52');g.fillStyle=sea;g.fillRect(0,0,vw,600);
+ for(let i=0;i<36;i++){const xx=(i*87)%vw,yy=((i*117+d*.45)%640)-20;g.fillStyle=i%2?'#86e4e02a':'#abd0b529';g.fillRect(xx,yy,2+i%3,3)}
+ // Top-down channel boundaries, ruins, pickups and enemy fire.
+ for(let i=0;i<600;i+=12){const depth=(450-i)/600*(W/s),w=wall(Math.floor((d+depth)/STEP));g.fillStyle='#173e41';g.fillRect(0,i,mapX(w[0]),13);g.fillRect(mapX(w[1]),i,vw-mapX(w[1]),13);g.fillStyle='#4a9a9b';g.fillRect(mapX(w[0])-2,i,2,13);g.fillRect(mapX(w[1]),i,2,13)}
+ for(let i=0;i<10;i++){const yy=((i*96+d*.40)%660)-30,w=wall(Math.floor((d+(450-yy)/600*(W/s))/STEP));for(const xx of [mapX(w[0])*.45,vw-(vw-mapX(w[1]))*.42]){g.fillStyle='#326061';g.strokeStyle='#588c8b';g.lineWidth=1;g.fillRect(xx-22,yy-20,44,40);g.strokeRect(xx-22,yy-20,44,40);g.strokeRect(xx-14,yy-12,28,24);g.fillStyle='#72b5b240';g.fillRect(xx-3,yy-14,6,28)}} 
+ const pos=o=>[mapX(o.y),450-(o.x-d)/(W/s)*600];
+ for(const a of rocks){if(boss)continue;const [xx,yy]=pos(a);g.fillStyle='#8e4357';g.strokeStyle='#f88c99';g.fillRect(xx-15,yy-15,30,30);g.strokeRect(xx-15,yy-15,30,30)}
+ for(const a of motes){const [xx,yy]=pos(a);g.fillStyle='#ffe49a';g.beginPath();g.arc(xx,yy,4,0,7);g.fill()}
+ for(const a of tapes){const [xx,yy]=pos(a);g.fillStyle='#c5b6f2';g.fillRect(xx-14,yy-9,28,18);g.fillStyle='#264050';g.fillRect(xx-8,yy-3,16,6)}
+ for(const a of orbs){const [xx,yy]=pos(a);g.fillStyle=['#ffd86b','#c3a6ff','#7dffa8','#6fd8ff'][a.k];g.beginPath();g.arc(xx,yy,12,0,7);g.fill()}
+ for(const a of enemies){const xx=mapX(a.y),yy=mapY(a.x);g.fillStyle='#133744';g.strokeStyle=a.color;g.lineWidth=2;g.beginPath();g.moveTo(xx,yy+15);g.lineTo(xx-19,yy-10);g.lineTo(xx,yy-5);g.lineTo(xx+19,yy-10);g.closePath();g.fill();g.stroke()}
+ for(const a of shots){g.strokeStyle='#b0fff0';g.lineWidth=3;g.beginPath();g.moveTo(mapX(a.y),mapY(a.x));g.lineTo(mapX(a.y),mapY(a.x)+13);g.stroke()}
+ for(const a of enemyShots){g.fillStyle=a.seal?'#ffe29a':'#ff907a';g.shadowBlur=12;g.shadowColor=g.fillStyle;g.beginPath();g.arc(mapX(a.y),mapY(a.x),a.r,0,7);g.fill();g.shadowBlur=0}
+ if(boss){const xx=mapX(boss.y),yy=mapY(.79);g.strokeStyle=boss.open?'#ffeba9':boss.profile[3];g.fillStyle='#1d4054';g.lineWidth=3;g.beginPath();g.arc(xx,yy,48,0,7);g.fill();g.stroke();g.beginPath();g.arc(xx,yy,29,0,7);g.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4+t/900;g.fillStyle='#82d6d8';g.fillRect(xx+Math.cos(a)*57-5,yy+Math.sin(a)*57-5,10,10)}if(boss.mode==='node'&&!boss.open){g.fillStyle=boss.clock>1?'#ffe49b':'#81959a';g.beginPath();g.arc(mapX(boss.weak),yy,12,0,7);g.fill()}if(boss.mode==='evade'&&!boss.open){g.fillStyle='#7bdce634';g.fillRect(mapX(boss.safe-77),0,mapX(154)-mapX(0),600)}g.fillStyle='#fff3c5';g.font='700 13px Georgia';g.textAlign='center';g.fillText(boss.profile[0]+' · '+Math.min(3,boss.phase+1)+'/3',vw/2,75);g.fillText(boss.open?'CORE OPEN · FIRE':modeNames[boss.mode],vw/2,95);g.fillRect(vw/2-125,104,250*boss.hp/boss.max,4)}
+ for(const a of sparks){g.fillStyle=a.color;g.fillRect(mapX(a.y),mapY(a.x),3,3)}
+ activeIds().forEach((id,i)=>drawPetSprite(cx+(i-1)*22,cy+(petDash>0?-65-100*Math.sin(Math.PI*petDash/3.2):35+i*8),t,id));
+ for(const [left,max,col,i] of [[fx.shield,10+P.l[0]*3,'#ffd86b',0],[fx.slow,6+P.l[1]*1.5,'#c3a6ff',1],[fx.small,8+P.l[2]*2,'#7dffa8',2],[fx.tone,8+P.l[3]*2,'#6fd8ff',3],[fieldTime,4,'#b5ffe8',4]])if(left){g.strokeStyle=col;g.lineWidth=3;g.beginPath();g.arc(cx,cy,26+i*6,-Math.PI/2,Math.PI*2*Math.min(1,left/max)-Math.PI/2);g.stroke()}
+ for(const a of abilityFX){g.globalAlpha=a.life/a.max;g.strokeStyle=a.color;g.lineWidth=2;g.beginPath();g.arc(mapX(a.y),mapY(a.x),25+(1-a.life/a.max)*180,0,7);g.stroke()}g.globalAlpha=1;
+ g.fillStyle=craft().color;g.strokeStyle='#d1fff1';g.shadowColor='#6effd1';g.shadowBlur=14;g.beginPath();g.moveTo(cx,cy-23);g.lineTo(cx-23,cy+17);g.lineTo(cx,cy+9);g.lineTo(cx+23,cy+17);g.closePath();g.fill();g.stroke();g.shadowBlur=0;
+ g.restore();g.fillStyle='#fff3cf';g.font='700 16px Georgia';g.textAlign='left';g.fillText(flightMeters()+' m',18,26);g.textAlign='center';g.fillText('▣ '+P.lore.length+'/33 · HULL '+('◆'.repeat(Math.max(0,hull))),W/2,26);g.textAlign='right';g.fillText('◆ '+P.v,W-18,26);g.fillStyle='#8bdcce';g.fillRect(18,35,(W-36)*Math.min(1,zoneLocal()/zoneLengths[6]),3);if(state==='paused'){g.textAlign='center';g.fillText('Hold Z to steer left · release to steer right',W/2,H*.39)}
+}
+
+shop();
+document.addEventListener('visibilitychange',()=>{release();fireHeld=false;if(document.hidden&&state==='play')state='paused'});
+requestAnimationFrame(loop);
+</script></body></html>
